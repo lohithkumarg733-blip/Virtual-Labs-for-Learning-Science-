@@ -1,0 +1,86 @@
+package com.example.model
+
+enum class AppLanguage(val code: String, val displayName: String) {
+    EN("en", "English"),
+    KN("kn", "ಕನ್ನಡ")
+}
+
+object Strings {
+    fun get(key: String, lang: AppLanguage): String {
+        val entry = translations[key] ?: return key
+        return if (lang == AppLanguage.KN) entry.second else entry.first
+    }
+
+    private val translations = mapOf(
+        "app_title" to Pair("Virtual Labs for Science", "ವಿಜ್ಞಾನ ವರ್ಚುವಲ್ ಲ್ಯಾಬ್‌ಗಳು"),
+        "app_tagline" to Pair("Interactive STEM simulations & curriculum experiments", "ಸಂವಾದಾತ್ಮಕ STEM ಸಿಮ್ಯುಲೇಶನ್‌ಗಳು ಮತ್ತು ಪ್ರಾಯೋಗಿಕ ಕಲಿಕೆ"),
+        "onboarding_title" to Pair("Student & Teacher Onboarding", "ವಿದ್ಯಾರ್ಥಿ ಮತ್ತು ಶಿಕ್ಷಕರ ನೋಂದಣಿ"),
+        "onboarding_subtitle" to Pair("Enter your academic details to access offline labs", "ಆಫ್‌ಲೈನ್ ಲ್ಯಾಬ್‌ಗಳನ್ನು ಪ್ರವೇಶಿಸಲು ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ"),
+        "full_name" to Pair("Full Name", "ಪೂರ್ಣ ಹೆಸರು"),
+        "grade_class" to Pair("Grade / Class", "ತರಗತಿ / ಗ್ರೇಡ್"),
+        "roll_number" to Pair("Roll / Reg Number", "ರೋಲ್ / ನೋಂದಣಿ ಸಂಖ್ಯೆ"),
+        "school_name" to Pair("School / Institute Name", "ಶಾಲೆ / ಕಾಲೇಜಿನ ಹೆಸರು"),
+        "role_student" to Pair("Student", "ವಿದ್ಯಾರ್ಥಿ"),
+        "role_teacher" to Pair("Teacher / Instructor", "ಶಿಕ್ಷಕರು / ಬೋಧಕರು"),
+        "phone_number" to Pair("Mobile Number", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"),
+        "phone_hint" to Pair("10-digit mobile number", "10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"),
+        "send_otp" to Pair("Send OTP via SMS", "SMS ಮೂಲಕ OTP ಕಳುಹಿಸಿ"),
+        "otp_verification" to Pair("Phone OTP Verification", "ಮೊಬೈಲ್ OTP ಪರಿಶೀಲನೆ"),
+        "enter_otp" to Pair("Enter 6-digit OTP", "6-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ"),
+        "simulated_otp" to Pair("Simulated SMS Code", "ಅಣಕು SMS ಕೋಡ್"),
+        "autofill_otp" to Pair("Auto-fill OTP", "ಸ್ವಯಂ ಭರ್ತಿ ಮಾಡಿ"),
+        "resend_otp" to Pair("Resend Code", "ಮತ್ತೆ ಕೋಡ್ ಕಳುಹಿಸಿ"),
+        "verify_enter" to Pair("Verify & Enter Lab", "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಲ್ಯಾಬ್ ಪ್ರವೇಶಿಸಿ"),
+        "welcome_back" to Pair("Welcome", "ಸುಸ್ವಾಗತ"),
+        "dashboard" to Pair("Dashboard", "ಮುಖಪುಟ"),
+        "all_subjects" to Pair("All Subjects", "ಎಲ್ಲಾ ವಿಷಯಗಳು"),
+        "physics" to Pair("Physics", "ಭೌತಶಾಸ್ತ್ರ"),
+        "chemistry" to Pair("Chemistry", "ರಸಾಯನಶಾಸ್ತ್ರ"),
+        "biology" to Pair("Biology", "ಜೀವಶಾಸ್ತ್ರ"),
+        "search_hint" to Pair("Search experiments (e.g. Ohm, Pendulum, Titration)...", "ಪ್ರಯೋಗಗಳನ್ನು ಹುಡುಕಿ (ಉದಾ: ಓಮ್ ನಿಯಮ, ಲೋಲಕ, ಟೈಟ್ರೇಶನ್)..."),
+        "filter_all" to Pair("All", "ಎಲ್ಲಾ"),
+        "difficulty_easy" to Pair("Easy", "ಸುಲಭ"),
+        "difficulty_medium" to Pair("Medium", "ಮಧ್ಯಮ"),
+        "difficulty_advanced" to Pair("Advanced", "ಸುಧಾರಿತ"),
+        "tab_aim" to Pair("1. Aim & Syllabus", "೧. ಉದ್ದೇಶ ಮತ್ತು ಪಠ್ಯಕ್ರಮ"),
+        "tab_apparatus" to Pair("2. Apparatus & Theory", "೨. ಉಪಕರಣ & ಸಿದ್ಧಾಂತ"),
+        "tab_simulation" to Pair("3. Interactive Simulation", "೩. ಸಂವಾದಾತ್ಮಕ ಸಿಮ್ಯುಲೇಶನ್"),
+        "tab_observation" to Pair("4. Observation Table", "೪. ವೀಕ್ಷಣಾ ಕೋಷ್ಟಕ"),
+        "tab_graph" to Pair("5. Graph & Calculation", "೫. ಗ್ರಾಫ್ & ಲೆಕ್ಕಾಚಾರ"),
+        "tab_assessment" to Pair("6. Assessment Quiz", "೬. ಮೌಲ್ಯಮಾಪನ ರಸಪ್ರಶ್ನೆ"),
+        "launch_lab" to Pair("Launch Virtual Lab", "ವರ್ಚುವಲ್ ಲ್ಯಾಬ್ ಪ್ರಾರಂಭಿಸಿ"),
+        "experiments_count" to Pair("experiments", "ಪ್ರಯೋಗಗಳು"),
+        "duration_min" to Pair("mins", "ನಿಮಿಷಗಳು"),
+        "syllabus_cbse" to Pair("CBSE / State Curriculum", "ಕರ್ನಾಟಕ ರಾಜ್ಯ / CBSE ಪಠ್ಯಕ್ರಮ"),
+        "log_reading" to Pair("Log to Observation Table", "ಕೋಷ್ಟಕಕ್ಕೆ ದಾಖಲಿಸಿ"),
+        "reset_simulation" to Pair("Reset Simulation", "ಮರುಹೊಂದಿಸಿ"),
+        "export_csv" to Pair("Export Data (CSV / Text)", "ಡೇಟಾ ರಫ್ತು ಮಾಡಿ"),
+        "clear_logs" to Pair("Clear Table", "ಕೋಷ್ಟಕ ತೆರವುಗೊಳಿಸಿ"),
+        "add_custom_trial" to Pair("Add Trial Row", "ಹೊಸ ಸಾಲು ಸೇರಿಸಿ"),
+        "slope" to Pair("Calculated Slope", "ಲೆಕ್ಕಹಾಕಿದ ಇಳಿಜಾರು (Slope)"),
+        "theory_value" to Pair("Theoretical Expected", "ಸಿದ್ಧಾಂತ ನಿರೀಕ್ಷಿತ ಮೌಲ್ಯ"),
+        "error_percentage" to Pair("Percentage Error", "ಶೇಕಡಾವಾರು ದೋಷ"),
+        "quiz_score" to Pair("Your Quiz Score", "ನಿಮ್ಮ ರಸಪ್ರಶ್ನೆ ಅಂಕ"),
+        "submit_answers" to Pair("Submit & Check Answers", "ಉತ್ತರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ"),
+        "retake_quiz" to Pair("Retake Quiz", "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"),
+        "correct" to Pair("Correct!", "ಸರಿ!"),
+        "incorrect" to Pair("Incorrect", "ತಪ್ಪಾಗಿದೆ"),
+        "feedback_fab" to Pair("Feedback & Issues", "ದೂರು / ಪ್ರತಿಕ್ರಿಯೆ"),
+        "report_issue" to Pair("Lab Feedback & Issue Reporting", "ಪ್ರಯೋಗಾಲಯ ದೂರು ಮತ್ತು ಸಲಹೆಗಳು"),
+        "category_equipment" to Pair("Equipment / Canvas Glitch", "ಉಪಕರಣ / ಸಿಮ್ಯುಲೇಶನ್ ದೋಷ"),
+        "category_calc" to Pair("Calculation / Formula Error", "ಲೆಕ್ಕಾಚಾರ / ಸೂತ್ರದ ದೋಷ"),
+        "category_content" to Pair("Content / Syllabus Clarification", "ವಿಷಯ / ಪಠ್ಯಕ್ರಮ ವಿವರಣೆ"),
+        "category_feature" to Pair("Feature Request", "ಹೊಸ ವೈಶಿಷ್ಟ್ಯ ಕೋರಿಕೆ"),
+        "category_kannada" to Pair("Kannada Translation Suggestion", "ಕನ್ನಡ ಅನುವಾದ ತಿದ್ದುಪಡಿ"),
+        "severity_low" to Pair("Low", "ಕಡಿಮೆ"),
+        "severity_med" to Pair("Medium", "ಮಧ್ಯಮ"),
+        "severity_high" to Pair("High", "ಹೆಚ್ಚು"),
+        "severity_crit" to Pair("Critical", "ತೀವ್ರ"),
+        "submit_ticket" to Pair("Submit Feedback Ticket", "ದೂರು ಸಲ್ಲಿಸಿ"),
+        "notifications_title" to Pair("Lab Notification Center", "ಪ್ರಕಟಣೆ ಕೇಂದ್ರ"),
+        "mark_all_read" to Pair("Mark All as Read", "ಎಲ್ಲವನ್ನೂ ಓದಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ"),
+        "no_notifications" to Pair("No new announcements at this time", "ಯಾವುದೇ ಹೊಸ ಪ್ರಕಟಣೆಗಳಿಲ್ಲ"),
+        "offline_ready" to Pair("100% Offline Capable", "೧೦೦% ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಲಭ್ಯ"),
+        "switch_lang" to Pair("ಕನ್ನಡ", "English")
+    )
+}

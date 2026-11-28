@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Atom Orbit Ring -->
+    <path
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M32,46 C32,36 76,36 76,54 C76,72 32,72 32,62" />
+    <path
+        android:strokeColor="#7C4DFF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M38,36 C46,28 70,68 70,72 C62,80 38,40 38,36" />
+    <!-- Electron dots -->
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M76,54m-3.5,0a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M38,36m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
+
+    <!-- Laboratory Flask Body -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#22FFFFFF"
+        android:pathData="M48,32 L60,32 M50,32 L50,42 L35,68 C33,72 36,78 41,78 L67,78 C72,78 75,72 73,68 L58,42 L58,32" />
+    
+    <!-- Flask Liquid with meniscus -->
+    <path
+        android:fillColor="#00B0FF"
+        android:pathData="M40.5,60 C45,63 63,57 67.5,60 L71,67 C72.5,70 70.5,74.5 67,74.5 L41,74.5 C37.5,74.5 35.5,70 37,67 Z" />
+    
+    <!-- Bubbles -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,65m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M59,62m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0" />
+    <path
+        android:fillColor="#80D8FF"
+        android:pathData="M47,56m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0" />
+</vector>

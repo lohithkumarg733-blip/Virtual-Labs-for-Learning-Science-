@@ -1,0 +1,6 @@
+{
+  "name": "Virtual Labs",
+  "description": "Virtual Labs for Science: offline STEM interactive 2D simulations, 6-step curriculum experiments, live graph plotter, quizzes, and bilingual English & Kannada support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

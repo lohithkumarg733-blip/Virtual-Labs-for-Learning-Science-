@@ -69,8 +69,9 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun authenticateStudent(profile: StudentProfile) {
-        _studentProfile.value = profile
-        storage.saveStudentProfile(profile)
+        val studentOnlyProfile = profile.copy(role = "Student")
+        _studentProfile.value = studentOnlyProfile
+        storage.saveStudentProfile(studentOnlyProfile)
     }
 
     fun selectExperiment(exp: Experiment?) {

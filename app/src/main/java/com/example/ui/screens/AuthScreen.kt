@@ -34,8 +34,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -74,7 +72,6 @@ fun AuthScreen(
     var selectedGrade by remember { mutableStateOf("Class 10") }
     var rollNumber by remember { mutableStateOf("") }
     var schoolName by remember { mutableStateOf("") }
-    var selectedRole by remember { mutableStateOf("Student") }
     var phoneNumber by remember { mutableStateOf("") }
 
     // OTP verification state
@@ -202,29 +199,28 @@ fun AuthScreen(
                         modifier = Modifier.padding(bottom = 14.dp)
                     )
 
-                    // Role selector (Student / Teacher)
+                    // Student-only badge
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .background(Color(0xFF007A87).copy(alpha = 0.2f), RoundedCornerShape(8.dp))
+                            .border(1.dp, Color(0xFF00E5FF), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .testTag("student_only_badge")
                     ) {
-                        listOf("Student", "Teacher").forEach { role ->
-                            val isSel = selectedRole == role
-                            FilterChip(
-                                selected = isSel,
-                                onClick = { selectedRole = role },
-                                label = {
-                                    Text(
-                                        text = if (role == "Student") Strings.get("role_student", currentLanguage) else Strings.get("role_teacher", currentLanguage),
-                                        fontSize = 11.sp
-                                    )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFF007A87),
-                                    selectedLabelColor = Color.White
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+                        Icon(
+                            Icons.Default.School,
+                            contentDescription = null,
+                            tint = Color(0xFF00E5FF),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = Strings.get("role_student", currentLanguage),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -458,7 +454,7 @@ fun AuthScreen(
                                             gradeClass = selectedGrade,
                                             rollNumber = rollNumber.ifBlank { "RN-1042" },
                                             schoolName = schoolName.ifBlank { "Government PU & Science College" },
-                                            role = selectedRole,
+                                            role = "Student",
                                             phoneNumber = phoneNumber.ifBlank { "9876543210" },
                                             isVerified = true
                                         )
@@ -494,7 +490,7 @@ fun AuthScreen(
                                     gradeClass = selectedGrade,
                                     rollNumber = rollNumber.ifBlank { "Roll-2026" },
                                     schoolName = schoolName.ifBlank { "Karnataka Science Vidyalaya" },
-                                    role = selectedRole,
+                                    role = "Student",
                                     phoneNumber = phoneNumber.ifBlank { "9845012345" },
                                     isVerified = true
                                 )

@@ -34,12 +34,16 @@ class LabStorage(context: Context) {
                     compIds.add(compArr.getString(i))
                 }
             }
+            val role = obj.optString("role", "Student")
+            if (!role.equals("Student", ignoreCase = true)) {
+                return null
+            }
             StudentProfile(
                 fullName = obj.optString("fullName", ""),
                 gradeClass = obj.optString("gradeClass", "Class 10"),
                 rollNumber = obj.optString("rollNumber", ""),
                 schoolName = obj.optString("schoolName", ""),
-                role = obj.optString("role", "Student"),
+                role = "Student",
                 phoneNumber = obj.optString("phoneNumber", ""),
                 isVerified = obj.optBoolean("isVerified", false),
                 completedExperimentIds = compIds,

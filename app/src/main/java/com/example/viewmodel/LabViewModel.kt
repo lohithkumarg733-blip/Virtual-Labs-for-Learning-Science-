@@ -2,7 +2,6 @@ package com.example.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.example.data.ExperimentsRepository
 import com.example.data.LabStorage
 import com.example.model.AppLanguage
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 class LabViewModel(application: Application) : AndroidViewModel(application) {
     private val storage = LabStorage(application)
@@ -23,7 +21,9 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
     private val _language = MutableStateFlow(storage.getLanguage())
     val language: StateFlow<AppLanguage> = _language.asStateFlow()
 
-    private val _studentProfile = MutableStateFlow(storage.getStudentProfile())
+    // Start unauthenticated on cold app launch so the app never opens directly without login;
+    // previously filled details can be cleared or logged in cleanly via AuthScreen.
+    private val _studentProfile = MutableStateFlow<StudentProfile?>(null)
     val studentProfile: StateFlow<StudentProfile?> = _studentProfile.asStateFlow()
 
     val experiments: List<Experiment> = ExperimentsRepository.experiments
@@ -35,8 +35,10 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
     private val _observationMap = MutableStateFlow<Map<String, List<ObservationRow>>>(emptyMap())
     val observationMap: StateFlow<Map<String, List<ObservationRow>>> = _observationMap.asStateFlow()
 
-    // Notifications
-    private val _notifications = MutableStateFlow(ExperimentsRepository.sampleNotifications)
+    // Notifications (teacher custom announcements + curriculum notices)
+    private val _notifications = MutableStateFlow(
+        storage.getTeacherAnnouncements() + ExperimentsRepository.sampleNotifications
+    )
     val notifications: StateFlow<List<NotificationItem>> = _notifications.asStateFlow()
 
     // Feedback tickets
@@ -68,10 +70,28 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
         storage.setLanguage(next)
     }
 
-    fun authenticateStudent(profile: StudentProfile) {
-        val studentOnlyProfile = profile.copy(role = "Student")
-        _studentProfile.value = studentOnlyProfile
-        storage.saveStudentProfile(studentOnlyProfile)
+    fun authenticateUser(profile: StudentProfile): Boolean {
+        val cleaned = profile.copy(
+            fullName = profile.fullName.trim(),
+            rollNumber = profile.rollNumber.trim(),
+            schoolName = profile.schoolName.trim(),
+            phoneNumber = profile.phoneNumber.trim(),
+            email = profile.email.trim(),
+            role = if (profile.role.equals("Teacher", ignoreCase = true)) "Teacher" else "Student"
+        )
+        val hasValidContact = cleaned.phoneNumber.length == 10 ||
+            Regex("^[A-Za-z0-9._%+-]+@gmail\\.com$", RegexOption.IGNORE_CASE).matches(cleaned.email)
+        if (!cleaned.isVerified ||
+            cleaned.fullName.isEmpty() ||
+            cleaned.rollNumber.isEmpty() ||
+            cleaned.schoolName.isEmpty() ||
+            !hasValidContact
+        ) {
+            return false
+        }
+        _studentProfile.value = cleaned
+        storage.saveStudentProfile(cleaned)
+        return true
     }
 
     fun selectExperiment(exp: Experiment?) {
@@ -90,7 +110,6 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
 
         storage.saveObservationRows(experimentId, updatedList)
 
-        // Increment student trials stat
         _studentProfile.value?.let { profile ->
             val updated = profile.copy(totalTrialsRecorded = profile.totalTrialsRecorded + 1)
             _studentProfile.value = updated
@@ -123,6 +142,36 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
         storage.saveFeedbackTickets(updated)
     }
 
+    fun resolveFeedbackTicket(ticketId: String) {
+        val updated = _feedbackTickets.value.map { ticket ->
+            if (ticket.id == ticketId) ticket.copy(status = "Resolved") else ticket
+        }
+        _feedbackTickets.value = updated
+        storage.saveFeedbackTickets(updated)
+    }
+
+    fun postTeacherAnnouncement(title: String, body: String, tag: String = "Teacher Notice") {
+        val cleanTitle = title.trim()
+        val cleanBody = body.trim()
+        if (cleanTitle.isEmpty() || cleanBody.isEmpty()) return
+
+        val author = _studentProfile.value?.fullName ?: "Teacher"
+        val newItem = NotificationItem(
+            id = "teacher_${System.currentTimeMillis()}",
+            titleEn = cleanTitle,
+            titleKn = cleanTitle,
+            bodyEn = "$cleanBody — Posted by $author",
+            bodyKn = "$cleanBody — $author",
+            timeAgo = "Just now",
+            isRead = false,
+            tag = tag
+        )
+        val existingCustom = storage.getTeacherAnnouncements()
+        val updatedCustom = listOf(newItem) + existingCustom
+        storage.saveTeacherAnnouncements(updatedCustom)
+        _notifications.value = updatedCustom + ExperimentsRepository.sampleNotifications
+    }
+
     fun markAllNotificationsRead() {
         _notifications.update { list -> list.map { it.copy(isRead = true) } }
     }
@@ -145,6 +194,7 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
 
     fun logout() {
         storage.clearProfile()
+        _selectedExperiment.value = null
         _studentProfile.value = null
     }
 }

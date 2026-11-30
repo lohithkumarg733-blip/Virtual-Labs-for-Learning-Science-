@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.model.ExperimentTab
 import com.example.ui.components.FeedbackDialog
 import com.example.ui.components.NotificationCenterSheet
 import com.example.ui.screens.AuthScreen
@@ -52,16 +51,18 @@ fun VirtualLabsApp(
     val showNotificationCenter by viewModel.showNotificationCenter.collectAsState()
 
     val unreadNotifCount = notifications.count { !it.isRead }
+    val activeProfile = studentProfile
+    val isTeacher = activeProfile?.role.equals("Teacher", ignoreCase = true)
 
     // Screen Router
     when {
-        // Step 1: Initial Screen - Student Onboarding & Phone OTP Verification
-        studentProfile == null || !studentProfile!!.isVerified -> {
+        // Step 1: Mandatory Onboarding & Phone/Gmail OTP Verification (never opens directly)
+        activeProfile == null || !activeProfile.isVerified -> {
             AuthScreen(
                 currentLanguage = language,
                 onToggleLanguage = { viewModel.toggleLanguage() },
                 onAuthenticated = { profile ->
-                    viewModel.authenticateStudent(profile)
+                    viewModel.authenticateUser(profile)
                 }
             )
         }
@@ -74,6 +75,7 @@ fun VirtualLabsApp(
             ExperimentDetailScreen(
                 experiment = exp,
                 currentLanguage = language,
+                isTeacher = isTeacher,
                 observationRows = rows,
                 onAddObservation = { newRow ->
                     viewModel.addObservation(exp.id, newRow)
@@ -93,13 +95,20 @@ fun VirtualLabsApp(
         else -> {
             DashboardScreen(
                 currentLanguage = language,
-                studentProfile = studentProfile!!,
+                studentProfile = activeProfile,
                 experiments = viewModel.experiments,
+                feedbackTickets = feedbackTickets,
                 unreadNotificationCount = unreadNotifCount,
                 onToggleLanguage = { viewModel.toggleLanguage() },
                 onOpenNotifications = { viewModel.openNotificationCenter() },
                 onOpenProfile = { viewModel.logout() },
                 onOpenFeedback = { viewModel.openFeedbackDialog() },
+                onPostAnnouncement = { title, body ->
+                    viewModel.postTeacherAnnouncement(title, body)
+                },
+                onResolveTicket = { ticketId ->
+                    viewModel.resolveFeedbackTicket(ticketId)
+                },
                 onSelectExperiment = { exp ->
                     viewModel.selectExperiment(exp)
                 }
@@ -112,7 +121,9 @@ fun VirtualLabsApp(
         FeedbackDialog(
             language = language,
             pastTickets = feedbackTickets,
-            currentExperimentTitle = selectedExperiment?.let { if (language == com.example.model.AppLanguage.KN) it.titleKn else it.titleEn } ?: "General Lab",
+            currentExperimentTitle = selectedExperiment?.let {
+                if (language == com.example.model.AppLanguage.KN) it.titleKn else it.titleEn
+            } ?: "General Lab",
             onDismiss = { viewModel.closeFeedbackDialog() },
             onSubmitTicket = { ticket ->
                 viewModel.submitFeedbackTicket(ticket)

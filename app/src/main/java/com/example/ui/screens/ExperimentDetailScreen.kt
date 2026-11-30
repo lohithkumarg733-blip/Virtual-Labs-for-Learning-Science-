@@ -84,6 +84,7 @@ import com.example.ui.simulations.TitrationSimulation
 fun ExperimentDetailScreen(
     experiment: Experiment,
     currentLanguage: AppLanguage,
+    isTeacher: Boolean = false,
     observationRows: List<ObservationRow>,
     onAddObservation: (ObservationRow) -> Unit,
     onClearObservations: () -> Unit,
@@ -100,6 +101,7 @@ fun ExperimentDetailScreen(
     // Quiz state
     val selectedAnswers = remember { mutableStateMapOf<Int, Int>() }
     var quizSubmitted by remember { mutableStateOf(false) }
+    var showTeacherKey by remember { mutableStateOf(false) }
 
     val title = if (currentLanguage == AppLanguage.KN) experiment.titleKn else experiment.titleEn
     val aim = if (currentLanguage == AppLanguage.KN) experiment.aimKn else experiment.aimEn
@@ -742,12 +744,31 @@ fun ExperimentDetailScreen(
                             .padding(bottom = 60.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(
-                            text = if (currentLanguage == AppLanguage.KN) "ಸ್ವಯಂ ಮೌಲ್ಯಮಾಪನ ರಸಪ್ರಶ್ನೆ (Conceptual Assessment)" else "Conceptual Self-Grading Assessment",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = Color(0xFFE2E8F0)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (currentLanguage == AppLanguage.KN) "ಸ್ವಯಂ ಮೌಲ್ಯಮಾಪನ ರಸಪ್ರಶ್ನೆ (Conceptual Assessment)" else "Conceptual Self-Grading Assessment",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = Color(0xFFE2E8F0),
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (isTeacher) {
+                                OutlinedButton(
+                                    onClick = { showTeacherKey = !showTeacherKey },
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.testTag("teacher_answer_key_toggle")
+                                ) {
+                                    Text(
+                                        text = if (showTeacherKey) "Hide Key" else Strings.get("teacher_answer_key", currentLanguage),
+                                        fontSize = 11.sp,
+                                        color = Color(0xFFA5B4FC)
+                                    )
+                                }
+                            }
+                        }
 
                         // Quiz Questions
                         experiment.quizQuestions.forEachIndexed { qIdx, question ->
@@ -755,6 +776,7 @@ fun ExperimentDetailScreen(
                             val options = if (currentLanguage == AppLanguage.KN) question.optionsKn else question.optionsEn
                             val explanation = if (currentLanguage == AppLanguage.KN) question.explanationKn else question.explanationEn
                             val userChoice = selectedAnswers[question.id]
+                            val revealAnswers = quizSubmitted || (isTeacher && showTeacherKey)
 
                             Card(
                                 shape = RoundedCornerShape(14.dp),
@@ -778,14 +800,14 @@ fun ExperimentDetailScreen(
                                         val isCorrect = question.correctIndex == optIdx
 
                                         val optBgColor = when {
-                                            quizSubmitted && isCorrect -> Color(0xFF065F46)
+                                            revealAnswers && isCorrect -> Color(0xFF065F46)
                                             quizSubmitted && isSelected && !isCorrect -> Color(0xFF7F1D1D)
                                             isSelected -> Color(0xFF007A87).copy(alpha = 0.4f)
                                             else -> Color(0xFF1E293B)
                                         }
 
                                         val optBorderColor = when {
-                                            quizSubmitted && isCorrect -> Color(0xFF10B981)
+                                            revealAnswers && isCorrect -> Color(0xFF10B981)
                                             quizSubmitted && isSelected && !isCorrect -> Color(0xFFEF4444)
                                             isSelected -> Color(0xFF00E5FF)
                                             else -> Color(0xFF334155)
@@ -809,15 +831,15 @@ fun ExperimentDetailScreen(
                                                     color = Color.White,
                                                     modifier = Modifier.weight(1f)
                                                 )
-                                                if (quizSubmitted && isCorrect) {
+                                                if (revealAnswers && isCorrect) {
                                                     Icon(Icons.Default.Check, contentDescription = "Correct", tint = Color(0xFFA7F3D0), modifier = Modifier.size(16.dp))
                                                 }
                                             }
                                         }
                                     }
 
-                                    // Explanation display post-submission
-                                    if (quizSubmitted) {
+                                    // Explanation display post-submission or in Teacher Key mode
+                                    if (revealAnswers) {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Box(
                                             modifier = Modifier

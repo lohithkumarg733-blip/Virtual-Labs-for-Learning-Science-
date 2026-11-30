@@ -59,8 +59,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material3.OutlinedButton
 import com.example.model.AppLanguage
 import com.example.model.Experiment
+import com.example.model.FeedbackTicket
 import com.example.model.Strings
 import com.example.model.StudentProfile
 import com.example.model.Subject
@@ -71,17 +76,25 @@ fun DashboardScreen(
     currentLanguage: AppLanguage,
     studentProfile: StudentProfile,
     experiments: List<Experiment>,
+    feedbackTickets: List<FeedbackTicket>,
     unreadNotificationCount: Int,
     onToggleLanguage: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenFeedback: () -> Unit,
+    onPostAnnouncement: (title: String, body: String) -> Unit,
+    onResolveTicket: (ticketId: String) -> Unit,
     onSelectExperiment: (Experiment) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedSubjectFilter by remember { mutableStateOf<Subject?>(null) }
     var selectedDifficultyFilter by remember { mutableStateOf<String?>(null) }
+    var announcementTitle by remember { mutableStateOf("") }
+    var announcementBody by remember { mutableStateOf("") }
+    var announcementPostedBanner by remember { mutableStateOf(false) }
+
+    val isTeacher = studentProfile.role.equals("Teacher", ignoreCase = true)
 
     // Filtered experiment list
     val filteredExperiments = experiments.filter { exp ->
@@ -180,8 +193,12 @@ fun DashboardScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // Chips: Grade, Roll Number, Role
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // Chips: Grade/Subject, Roll/Teacher ID, Role, Contact + Logout
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .background(Color(0xFF1E293B), RoundedCornerShape(6.dp))
@@ -194,14 +211,221 @@ fun DashboardScreen(
                                     .background(Color(0xFF1E293B), RoundedCornerShape(6.dp))
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
-                                Text("Roll: ${studentProfile.rollNumber}", fontSize = 10.sp, color = Color(0xFFCBD5E1))
+                                Text(
+                                    text = if (isTeacher) "ID: ${studentProfile.rollNumber}" else "Roll: ${studentProfile.rollNumber}",
+                                    fontSize = 10.sp,
+                                    color = Color(0xFFCBD5E1)
+                                )
                             }
                             Box(
                                 modifier = Modifier
-                                    .background(Color(0xFF1E293B), RoundedCornerShape(6.dp))
+                                    .background(
+                                        if (isTeacher) Color(0xFF4F46E5).copy(alpha = 0.35f) else Color(0xFF1E293B),
+                                        RoundedCornerShape(6.dp)
+                                    )
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
-                                Text(studentProfile.role, fontSize = 10.sp, color = Color(0xFFFBBF24))
+                                Text(
+                                    text = studentProfile.role,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isTeacher) Color(0xFFA5B4FC) else Color(0xFFFBBF24)
+                                )
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(Color(0xFF7F1D1D).copy(alpha = 0.35f))
+                                    .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.6f), RoundedCornerShape(6.dp))
+                                    .clickable { onOpenProfile() }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    .testTag("dashboard_logout_btn")
+                            ) {
+                                Icon(Icons.Default.Logout, contentDescription = "Logout", tint = Color(0xFFFECACA), modifier = Modifier.size(12.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(Strings.get("logout", currentLanguage), fontSize = 10.sp, color = Color(0xFFFECACA), fontWeight = FontWeight.Bold)
+                            }
+                        }
+
+                        val verifiedContact = studentProfile.email.ifBlank {
+                            if (studentProfile.phoneNumber.isNotBlank()) "+91 ${studentProfile.phoneNumber}" else ""
+                        }
+                        if (verifiedContact.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Verified: $verifiedContact",
+                                fontSize = 10.sp,
+                                color = Color(0xFF64748B)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Teacher Control Panel (visible only when logged in as Teacher)
+            if (isTeacher) {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF131B36)),
+                        border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFF4F46E5)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("teacher_control_panel")
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Campaign, contentDescription = null, tint = Color(0xFFA5B4FC), modifier = Modifier.size(20.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = Strings.get("teacher_panel", currentLanguage),
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFFE0E7FF)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            // Publish Lab Announcement Form
+                            Text(
+                                text = Strings.get("post_announcement", currentLanguage),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFA5B4FC)
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            OutlinedTextField(
+                                value = announcementTitle,
+                                onValueChange = {
+                                    announcementTitle = it
+                                    announcementPostedBanner = false
+                                },
+                                label = { Text("Announcement Title", fontSize = 11.sp) },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("teacher_announcement_title"),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = Color(0xFF818CF8),
+                                    unfocusedBorderColor = Color(0xFF334155),
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White
+                                )
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            OutlinedTextField(
+                                value = announcementBody,
+                                onValueChange = {
+                                    announcementBody = it
+                                    announcementPostedBanner = false
+                                },
+                                label = { Text("Instructions or Practical Schedule", fontSize = 11.sp) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("teacher_announcement_body"),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = Color(0xFF818CF8),
+                                    unfocusedBorderColor = Color(0xFF334155),
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White
+                                )
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Button(
+                                onClick = {
+                                    if (announcementTitle.isNotBlank() && announcementBody.isNotBlank()) {
+                                        onPostAnnouncement(announcementTitle, announcementBody)
+                                        announcementTitle = ""
+                                        announcementBody = ""
+                                        announcementPostedBanner = true
+                                    }
+                                },
+                                enabled = announcementTitle.isNotBlank() && announcementBody.isNotBlank(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4F46E5)),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("teacher_post_announcement_btn")
+                            ) {
+                                Text(Strings.get("post_announcement", currentLanguage), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+
+                            if (announcementPostedBanner) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "Announcement published to Notification Center!",
+                                    fontSize = 11.sp,
+                                    color = Color(0xFF34D399),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            // Student Feedback & Issue Queue for Teachers
+                            Text(
+                                text = "${Strings.get("student_issues", currentLanguage)} (${feedbackTickets.size})",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFA5B4FC)
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            if (feedbackTickets.isEmpty()) {
+                                Text(
+                                    text = "No pending student issues reported yet.",
+                                    fontSize = 11.sp,
+                                    color = Color(0xFF94A3B8)
+                                )
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    feedbackTickets.take(5).forEach { ticket ->
+                                        val isResolved = ticket.status.equals("Resolved", ignoreCase = true)
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(Color(0xFF0F172A), RoundedCornerShape(10.dp))
+                                                .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(10.dp))
+                                                .padding(10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = "${ticket.id} • ${ticket.category} (${ticket.severity})",
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color(0xFFFBBF24)
+                                                )
+                                                Text(
+                                                    text = ticket.description,
+                                                    fontSize = 11.sp,
+                                                    color = Color(0xFFCBD5E1),
+                                                    maxLines = 2
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            if (isResolved) {
+                                                Icon(
+                                                    Icons.Default.TaskAlt,
+                                                    contentDescription = "Resolved",
+                                                    tint = Color(0xFF34D399),
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            } else {
+                                                OutlinedButton(
+                                                    onClick = { onResolveTicket(ticket.id) },
+                                                    shape = RoundedCornerShape(8.dp),
+                                                    modifier = Modifier.testTag("resolve_ticket_${ticket.id}")
+                                                ) {
+                                                    Text("Resolve", fontSize = 10.sp)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

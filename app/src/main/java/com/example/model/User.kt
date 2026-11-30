@@ -7,6 +7,7 @@ data class StudentProfile(
     val schoolName: String = "",
     val role: String = "Student",
     val phoneNumber: String = "",
+    val email: String = "",
     val isVerified: Boolean = false,
     val completedExperimentIds: Set<String> = emptySet(),
     val totalTrialsRecorded: Int = 0,

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.example.model.AppLanguage
 import com.example.model.FeedbackTicket
+import com.example.model.NotificationItem
 import com.example.model.ObservationRow
 import com.example.model.StudentProfile
 import org.json.JSONArray
@@ -35,17 +36,31 @@ class LabStorage(context: Context) {
                 }
             }
             val role = obj.optString("role", "Student")
-            if (!role.equals("Student", ignoreCase = true)) {
+            val validRole = role.equals("Student", ignoreCase = true) || role.equals("Teacher", ignoreCase = true)
+            val fullName = obj.optString("fullName", "").trim()
+            val rollNumber = obj.optString("rollNumber", "").trim()
+            val schoolName = obj.optString("schoolName", "").trim()
+            val phoneNumber = obj.optString("phoneNumber", "").trim()
+            val email = obj.optString("email", "").trim()
+            val isVerified = obj.optBoolean("isVerified", false)
+            if (!validRole ||
+                !isVerified ||
+                fullName.isEmpty() ||
+                rollNumber.isEmpty() ||
+                schoolName.isEmpty() ||
+                (phoneNumber.isEmpty() && email.isEmpty())
+            ) {
                 return null
             }
             StudentProfile(
-                fullName = obj.optString("fullName", ""),
+                fullName = fullName,
                 gradeClass = obj.optString("gradeClass", "Class 10"),
-                rollNumber = obj.optString("rollNumber", ""),
-                schoolName = obj.optString("schoolName", ""),
-                role = "Student",
-                phoneNumber = obj.optString("phoneNumber", ""),
-                isVerified = obj.optBoolean("isVerified", false),
+                rollNumber = rollNumber,
+                schoolName = schoolName,
+                role = if (role.equals("Teacher", ignoreCase = true)) "Teacher" else "Student",
+                phoneNumber = phoneNumber,
+                email = email,
+                isVerified = true,
                 completedExperimentIds = compIds,
                 totalTrialsRecorded = obj.optInt("totalTrialsRecorded", 0),
                 averageScorePercent = obj.optInt("averageScorePercent", 0)
@@ -57,12 +72,13 @@ class LabStorage(context: Context) {
 
     fun saveStudentProfile(profile: StudentProfile) {
         val obj = JSONObject()
-        obj.put("fullName", profile.fullName)
+        obj.put("fullName", profile.fullName.trim())
         obj.put("gradeClass", profile.gradeClass)
-        obj.put("rollNumber", profile.rollNumber)
-        obj.put("schoolName", profile.schoolName)
-        obj.put("role", profile.role)
-        obj.put("phoneNumber", profile.phoneNumber)
+        obj.put("rollNumber", profile.rollNumber.trim())
+        obj.put("schoolName", profile.schoolName.trim())
+        obj.put("role", if (profile.role.equals("Teacher", ignoreCase = true)) "Teacher" else "Student")
+        obj.put("phoneNumber", profile.phoneNumber.trim())
+        obj.put("email", profile.email.trim())
         obj.put("isVerified", profile.isVerified)
         obj.put("totalTrialsRecorded", profile.totalTrialsRecorded)
         obj.put("averageScorePercent", profile.averageScorePercent)
@@ -160,5 +176,49 @@ class LabStorage(context: Context) {
             arr.put(o)
         }
         prefs.edit().putString("feedback_tickets", arr.toString()).apply()
+    }
+
+    // Teacher Posted Announcements
+    fun getTeacherAnnouncements(): List<NotificationItem> {
+        val jsonStr = prefs.getString("teacher_announcements", null) ?: return emptyList()
+        return try {
+            val list = mutableListOf<NotificationItem>()
+            val arr = JSONArray(jsonStr)
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                list.add(
+                    NotificationItem(
+                        id = o.getString("id"),
+                        titleEn = o.getString("titleEn"),
+                        titleKn = o.getString("titleKn"),
+                        bodyEn = o.getString("bodyEn"),
+                        bodyKn = o.getString("bodyKn"),
+                        timeAgo = o.optString("timeAgo", "Just now"),
+                        isRead = o.optBoolean("isRead", false),
+                        tag = o.optString("tag", "Teacher Notice")
+                    )
+                )
+            }
+            list
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveTeacherAnnouncements(items: List<NotificationItem>) {
+        val arr = JSONArray()
+        items.forEach { n ->
+            val o = JSONObject()
+            o.put("id", n.id)
+            o.put("titleEn", n.titleEn)
+            o.put("titleKn", n.titleKn)
+            o.put("bodyEn", n.bodyEn)
+            o.put("bodyKn", n.bodyKn)
+            o.put("timeAgo", n.timeAgo)
+            o.put("isRead", n.isRead)
+            o.put("tag", n.tag)
+            arr.put(o)
+        }
+        prefs.edit().putString("teacher_announcements", arr.toString()).apply()
     }
 }

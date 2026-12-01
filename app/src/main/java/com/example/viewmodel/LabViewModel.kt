@@ -73,18 +73,21 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
     fun authenticateUser(profile: StudentProfile): Boolean {
         val cleaned = profile.copy(
             fullName = profile.fullName.trim(),
+            gradeClass = profile.gradeClass.trim(),
             rollNumber = profile.rollNumber.trim(),
             schoolName = profile.schoolName.trim(),
             phoneNumber = profile.phoneNumber.trim(),
             email = profile.email.trim(),
             role = if (profile.role.equals("Teacher", ignoreCase = true)) "Teacher" else "Student"
         )
-        val hasValidContact = cleaned.phoneNumber.length == 10 ||
-            Regex("^[A-Za-z0-9._%+-]+@gmail\\.com$", RegexOption.IGNORE_CASE).matches(cleaned.email)
+        val hasValidPhone = cleaned.phoneNumber.length == 10 && cleaned.phoneNumber.all { it.isDigit() }
+        val hasValidGmail = Regex("^[A-Za-z0-9._%+-]+@gmail\\.com$", RegexOption.IGNORE_CASE).matches(cleaned.email)
+        val hasValidContact = hasValidPhone || hasValidGmail
         if (!cleaned.isVerified ||
-            cleaned.fullName.isEmpty() ||
+            cleaned.fullName.length < 2 ||
+            cleaned.gradeClass.isEmpty() ||
             cleaned.rollNumber.isEmpty() ||
-            cleaned.schoolName.isEmpty() ||
+            cleaned.schoolName.length < 2 ||
             !hasValidContact
         ) {
             return false

@@ -50,9 +50,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import java.security.SecureRandom
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -101,7 +103,9 @@ fun AuthScreen(
 
     // OTP verification state
     var isOtpSent by remember { mutableStateOf(false) }
-    var simulatedOtpCode by remember { mutableStateOf("482910") }
+    var simulatedOtpCode by remember { mutableStateOf("") }
+    var otpTargetContact by remember { mutableStateOf("") }
+    val issuedOtpsByContact = remember { mutableStateMapOf<String, String>() }
     var enteredOtp by remember { mutableStateOf("") }
     var otpError by remember { mutableStateOf<String?>(null) }
     var resendCountdown by remember { mutableIntStateOf(30) }
@@ -128,8 +132,27 @@ fun AuthScreen(
 
     val grades = listOf("Class 8", "Class 9", "Class 10", "Class 11", "Class 12")
     val teacherSubjects = listOf("All Science", "Physics", "Chemistry", "Biology")
+    val secureRandom = remember { SecureRandom() }
 
-    fun generateOtp(): String = ((100000..999999).random()).toString()
+    fun activeContactKey(): String = if (contactMethod == ContactMethod.PHONE) {
+        "phone:$phoneNumber"
+    } else {
+        "gmail:${gmailAddress.trim().lowercase()}"
+    }
+
+    fun generateUniqueOtp(contactKey: String): String {
+        val existingForOthers = issuedOtpsByContact
+            .filterKeys { it != contactKey }
+            .values
+            .toSet()
+        val previousForSame = issuedOtpsByContact[contactKey]
+        var candidate: String
+        do {
+            candidate = (100000 + secureRandom.nextInt(900000)).toString()
+        } while (candidate == previousForSame || candidate in existingForOthers)
+        issuedOtpsByContact[contactKey] = candidate
+        return candidate
+    }
 
     Box(
         modifier = modifier
@@ -634,7 +657,9 @@ fun AuthScreen(
                                 showValidationErrors = true
                                 if (areAllDetailsValid) {
                                     formErrorBanner = null
-                                    simulatedOtpCode = generateOtp()
+                                    val contactKey = activeContactKey()
+                                    otpTargetContact = contactKey
+                                    simulatedOtpCode = generateUniqueOtp(contactKey)
                                     enteredOtp = ""
                                     otpError = null
                                     isOtpSent = true
@@ -780,7 +805,9 @@ fun AuthScreen(
                             ) {
                                 TextButton(
                                     onClick = {
-                                        simulatedOtpCode = generateOtp()
+                                        val contactKey = activeContactKey()
+                                        otpTargetContact = contactKey
+                                        simulatedOtpCode = generateUniqueOtp(contactKey)
                                         resendCountdown = 30
                                         enteredOtp = ""
                                         otpError = null
@@ -809,7 +836,10 @@ fun AuthScreen(
                                         isOtpSent = false
                                         return@Button
                                     }
-                                    if (enteredOtp == simulatedOtpCode) {
+                                    if (enteredOtp.isNotEmpty() &&
+                                        enteredOtp == simulatedOtpCode &&
+                                        otpTargetContact == activeContactKey()
+                                    ) {
                                         val profile = StudentProfile(
                                             fullName = fullName.trim(),
                                             gradeClass = if (isTeacher) selectedTeacherSubject else selectedGrade,

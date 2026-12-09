@@ -71,6 +71,21 @@ import com.example.model.StudentProfile
 import com.example.model.Subject
 import com.example.ui.components.TopLabBar
 
+private object DashboardPalette {
+    val Background = Color(0xFF120B24)
+    val Surface = Color(0xFF1C1236)
+    val SurfaceBorder = Color(0xFF31215E)
+    val ChipSurface = Color(0xFF28194D)
+    val TeacherSurface = Color(0xFF231546)
+    val TeacherBorder = Color(0xFF7C3AED)
+    val PrimaryAction = Color(0xFF6D28D9)
+    val LavenderAccent = Color(0xFFC4B5FD)
+    val CyanAccent = Color(0xFF22D3EE)
+    val TextPrimary = Color(0xFFF5F3FF)
+    val TextSecondary = Color(0xFFB8ADD6)
+    val TextMuted = Color(0xFF8E7EB8)
+}
+
 @Composable
 fun DashboardScreen(
     currentLanguage: AppLanguage,
@@ -125,7 +140,7 @@ fun DashboardScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onOpenFeedback,
-                containerColor = Color(0xFF007A87),
+                containerColor = DashboardPalette.PrimaryAction,
                 contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
@@ -141,7 +156,7 @@ fun DashboardScreen(
                 )
             }
         },
-        containerColor = Color(0xFF09131F),
+        containerColor = DashboardPalette.Background,
         modifier = modifier
     ) { innerPadding ->
         LazyColumn(
@@ -156,8 +171,8 @@ fun DashboardScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 Card(
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1E293B)),
+                    colors = CardDefaults.cardColors(containerColor = DashboardPalette.Surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, DashboardPalette.SurfaceBorder),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -167,13 +182,13 @@ fun DashboardScreen(
                                     text = "${Strings.get("welcome_back", currentLanguage)}, ${studentProfile.fullName}!",
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFFF8FAFC)
+                                    color = DashboardPalette.TextPrimary
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = studentProfile.schoolName,
                                     fontSize = 11.sp,
-                                    color = Color(0xFF94A3B8)
+                                    color = DashboardPalette.TextSecondary
                                 )
                             }
                             Box(
@@ -201,26 +216,26 @@ fun DashboardScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .background(Color(0xFF1E293B), RoundedCornerShape(6.dp))
+                                    .background(DashboardPalette.ChipSurface, RoundedCornerShape(6.dp))
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
-                                Text(studentProfile.gradeClass, fontSize = 10.sp, color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
+                                Text(studentProfile.gradeClass, fontSize = 10.sp, color = DashboardPalette.CyanAccent, fontWeight = FontWeight.Bold)
                             }
                             Box(
                                 modifier = Modifier
-                                    .background(Color(0xFF1E293B), RoundedCornerShape(6.dp))
+                                    .background(DashboardPalette.ChipSurface, RoundedCornerShape(6.dp))
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
                                 Text(
                                     text = if (isTeacher) "ID: ${studentProfile.rollNumber}" else "Roll: ${studentProfile.rollNumber}",
                                     fontSize = 10.sp,
-                                    color = Color(0xFFCBD5E1)
+                                    color = DashboardPalette.LavenderAccent
                                 )
                             }
                             Box(
                                 modifier = Modifier
                                     .background(
-                                        if (isTeacher) Color(0xFF4F46E5).copy(alpha = 0.35f) else Color(0xFF1E293B),
+                                        if (isTeacher) DashboardPalette.TeacherBorder.copy(alpha = 0.35f) else DashboardPalette.ChipSurface,
                                         RoundedCornerShape(6.dp)
                                     )
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
@@ -229,7 +244,7 @@ fun DashboardScreen(
                                     text = studentProfile.role,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isTeacher) Color(0xFFA5B4FC) else Color(0xFFFBBF24)
+                                    color = if (isTeacher) DashboardPalette.LavenderAccent else Color(0xFFFBBF24)
                                 )
                             }
                             Spacer(modifier = Modifier.weight(1f))
@@ -257,7 +272,7 @@ fun DashboardScreen(
                             Text(
                                 text = "Verified: $verifiedContact",
                                 fontSize = 10.sp,
-                                color = Color(0xFF64748B)
+                                color = DashboardPalette.TextMuted
                             )
                         }
                     }
@@ -269,21 +284,21 @@ fun DashboardScreen(
                 item {
                     Card(
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF131B36)),
-                        border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFF4F46E5)),
+                        colors = CardDefaults.cardColors(containerColor = DashboardPalette.TeacherSurface),
+                        border = androidx.compose.foundation.BorderStroke(1.5.dp, DashboardPalette.TeacherBorder),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("teacher_control_panel")
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Campaign, contentDescription = null, tint = Color(0xFFA5B4FC), modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Campaign, contentDescription = null, tint = DashboardPalette.LavenderAccent, modifier = Modifier.size(20.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = Strings.get("teacher_panel", currentLanguage),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFFE0E7FF)
+                                    color = DashboardPalette.TextPrimary
                                 )
                             }
 
@@ -294,7 +309,7 @@ fun DashboardScreen(
                                 text = Strings.get("post_announcement", currentLanguage),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFA5B4FC)
+                                color = DashboardPalette.LavenderAccent
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             OutlinedTextField(
@@ -309,8 +324,8 @@ fun DashboardScreen(
                                     .fillMaxWidth()
                                     .testTag("teacher_announcement_title"),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFF818CF8),
-                                    unfocusedBorderColor = Color(0xFF334155),
+                                    focusedBorderColor = DashboardPalette.CyanAccent,
+                                    unfocusedBorderColor = DashboardPalette.SurfaceBorder,
                                     focusedTextColor = Color.White,
                                     unfocusedTextColor = Color.White
                                 )
@@ -327,8 +342,8 @@ fun DashboardScreen(
                                     .fillMaxWidth()
                                     .testTag("teacher_announcement_body"),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFF818CF8),
-                                    unfocusedBorderColor = Color(0xFF334155),
+                                    focusedBorderColor = DashboardPalette.CyanAccent,
+                                    unfocusedBorderColor = DashboardPalette.SurfaceBorder,
                                     focusedTextColor = Color.White,
                                     unfocusedTextColor = Color.White
                                 )
@@ -344,7 +359,7 @@ fun DashboardScreen(
                                     }
                                 },
                                 enabled = announcementTitle.isNotBlank() && announcementBody.isNotBlank(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4F46E5)),
+                                colors = ButtonDefaults.buttonColors(containerColor = DashboardPalette.PrimaryAction),
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -370,7 +385,7 @@ fun DashboardScreen(
                                 text = "${Strings.get("student_issues", currentLanguage)} (${feedbackTickets.size})",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFA5B4FC)
+                                color = DashboardPalette.LavenderAccent
                             )
                             Spacer(modifier = Modifier.height(6.dp))
 
@@ -378,7 +393,7 @@ fun DashboardScreen(
                                 Text(
                                     text = "No pending student issues reported yet.",
                                     fontSize = 11.sp,
-                                    color = Color(0xFF94A3B8)
+                                    color = DashboardPalette.TextSecondary
                                 )
                             } else {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -387,8 +402,8 @@ fun DashboardScreen(
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .background(Color(0xFF0F172A), RoundedCornerShape(10.dp))
-                                                .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(10.dp))
+                                                .background(DashboardPalette.Surface, RoundedCornerShape(10.dp))
+                                                .border(1.dp, DashboardPalette.SurfaceBorder, RoundedCornerShape(10.dp))
                                                 .padding(10.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
@@ -402,7 +417,7 @@ fun DashboardScreen(
                                                 Text(
                                                     text = ticket.description,
                                                     fontSize = 11.sp,
-                                                    color = Color(0xFFCBD5E1),
+                                                    color = DashboardPalette.TextSecondary,
                                                     maxLines = 2
                                                 )
                                             }
@@ -438,7 +453,7 @@ fun DashboardScreen(
                     text = if (currentLanguage == AppLanguage.KN) "ವಿಷಯ ವಿಭಾಗಗಳು (Subject Categories)" else "Subject Categories",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFE2E8F0)
+                    color = DashboardPalette.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -447,7 +462,7 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     val subjectMeta = listOf(
-                        Triple(Subject.PHYSICS, Color(0xFF4F46E5), Icons.Default.ElectricBolt),
+                        Triple(Subject.PHYSICS, Color(0xFF8B5CF6), Icons.Default.ElectricBolt),
                         Triple(Subject.CHEMISTRY, Color(0xFFF97316), Icons.Default.Science),
                         Triple(Subject.BIOLOGY, Color(0xFF10B981), Icons.Default.Biotech)
                     )
@@ -459,11 +474,11 @@ fun DashboardScreen(
                         Card(
                             shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = if (isSelected) color.copy(alpha = 0.25f) else Color(0xFF0F172A)
+                                containerColor = if (isSelected) color.copy(alpha = 0.25f) else DashboardPalette.Surface
                             ),
                             border = androidx.compose.foundation.BorderStroke(
                                 1.5.dp,
-                                if (isSelected) color else Color(0xFF1E293B)
+                                if (isSelected) color else DashboardPalette.SurfaceBorder
                             ),
                             modifier = Modifier
                                 .weight(1f)
@@ -491,13 +506,13 @@ fun DashboardScreen(
                                 Text(
                                     text = "$count ${Strings.get("experiments_count", currentLanguage)}",
                                     fontSize = 10.sp,
-                                    color = Color(0xFF94A3B8)
+                                    color = DashboardPalette.TextSecondary
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.AccessTime, contentDescription = null, tint = Color(0xFF64748B), modifier = Modifier.size(10.dp))
+                                    Icon(Icons.Default.AccessTime, contentDescription = null, tint = DashboardPalette.TextMuted, modifier = Modifier.size(10.dp))
                                     Spacer(modifier = Modifier.width(3.dp))
-                                    Text("15-25 min", fontSize = 9.sp, color = Color(0xFF64748B))
+                                    Text("15-25 min", fontSize = 9.sp, color = DashboardPalette.TextMuted)
                                 }
                             }
                         }
@@ -511,12 +526,12 @@ fun DashboardScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text(Strings.get("search_hint", currentLanguage), fontSize = 11.sp, color = Color(0xFF64748B)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF38BDF8)) },
+                        placeholder = { Text(Strings.get("search_hint", currentLanguage), fontSize = 11.sp, color = DashboardPalette.TextMuted) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = DashboardPalette.CyanAccent) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Clear", tint = Color(0xFF94A3B8))
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear", tint = DashboardPalette.TextSecondary)
                                 }
                             }
                         },
@@ -526,10 +541,10 @@ fun DashboardScreen(
                             .fillMaxWidth()
                             .testTag("experiment_search_bar"),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0xFF00E5FF),
-                            unfocusedBorderColor = Color(0xFF1E293B),
-                            focusedContainerColor = Color(0xFF0F172A),
-                            unfocusedContainerColor = Color(0xFF0F172A),
+                            focusedBorderColor = DashboardPalette.CyanAccent,
+                            unfocusedBorderColor = DashboardPalette.SurfaceBorder,
+                            focusedContainerColor = DashboardPalette.Surface,
+                            unfocusedContainerColor = DashboardPalette.Surface,
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White
                         )
@@ -551,7 +566,7 @@ fun DashboardScreen(
                                 },
                                 label = { Text(Strings.get("filter_all", currentLanguage), fontSize = 11.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFF007A87),
+                                    selectedContainerColor = DashboardPalette.PrimaryAction,
                                     selectedLabelColor = Color.White
                                 )
                             )
@@ -566,7 +581,7 @@ fun DashboardScreen(
                                 },
                                 label = { Text(diff, fontSize = 11.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFF007A87),
+                                    selectedContainerColor = DashboardPalette.PrimaryAction,
                                     selectedLabelColor = Color.White
                                 )
                             )
@@ -585,7 +600,7 @@ fun DashboardScreen(
                         text = if (currentLanguage == AppLanguage.KN) "ಲಭ್ಯವಿರುವ ಪ್ರಯೋಗಗಳು (${filteredExperiments.size})" else "Experiment Modules (${filteredExperiments.size})",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFE2E8F0),
+                        color = DashboardPalette.TextPrimary,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -598,15 +613,15 @@ fun DashboardScreen(
                 val syllabus = if (currentLanguage == AppLanguage.KN) exp.syllabusKn else exp.syllabusEn
 
                 val subColor = when (exp.subject) {
-                    Subject.PHYSICS -> Color(0xFF4F46E5)
+                    Subject.PHYSICS -> Color(0xFF8B5CF6)
                     Subject.CHEMISTRY -> Color(0xFFF97316)
                     Subject.BIOLOGY -> Color(0xFF10B981)
                 }
 
                 Card(
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1E293B)),
+                    colors = CardDefaults.cardColors(containerColor = DashboardPalette.Surface),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, DashboardPalette.SurfaceBorder),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onSelectExperiment(exp) }
@@ -630,7 +645,7 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Box(
                                 modifier = Modifier
-                                    .background(Color(0xFF1E293B), RoundedCornerShape(6.dp))
+                                    .background(DashboardPalette.ChipSurface, RoundedCornerShape(6.dp))
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
                                 Text(exp.difficulty, fontSize = 10.sp, color = Color(0xFFFBBF24), fontWeight = FontWeight.Bold)
@@ -639,10 +654,10 @@ fun DashboardScreen(
                             Text(
                                 text = "${exp.estimatedDurationMin} mins",
                                 fontSize = 10.sp,
-                                color = Color(0xFF94A3B8)
+                                color = DashboardPalette.TextSecondary
                             )
                             Spacer(modifier = Modifier.weight(1f))
-                            Text(exp.gradeLevel, fontSize = 10.sp, color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
+                            Text(exp.gradeLevel, fontSize = 10.sp, color = DashboardPalette.CyanAccent, fontWeight = FontWeight.Bold)
                         }
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -651,7 +666,7 @@ fun DashboardScreen(
                             text = title,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFF8FAFC)
+                            color = DashboardPalette.TextPrimary
                         )
 
                         Spacer(modifier = Modifier.height(4.dp))
@@ -659,7 +674,7 @@ fun DashboardScreen(
                         Text(
                             text = aim,
                             fontSize = 11.sp,
-                            color = Color(0xFF94A3B8),
+                            color = DashboardPalette.TextSecondary,
                             maxLines = 2,
                             lineHeight = 16.sp
                         )
@@ -668,9 +683,9 @@ fun DashboardScreen(
 
                         // Syllabus badge
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Tune, contentDescription = null, tint = Color(0xFF64748B), modifier = Modifier.size(12.dp))
+                            Icon(Icons.Default.Tune, contentDescription = null, tint = DashboardPalette.TextMuted, modifier = Modifier.size(12.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(syllabus, fontSize = 10.sp, color = Color(0xFF64748B))
+                            Text(syllabus, fontSize = 10.sp, color = DashboardPalette.TextMuted)
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
@@ -681,7 +696,7 @@ fun DashboardScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("launch_btn_${exp.id}"),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007A87)),
+                            colors = ButtonDefaults.buttonColors(containerColor = DashboardPalette.PrimaryAction),
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))

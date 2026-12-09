@@ -101,7 +101,7 @@ fun OhmsLawSimulation(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             ScientificMeter(
-                title = if (language == AppLanguage.KN) "ವೋಲ್ಟ್ ಮೀಟರ್ (V)" else "Voltmeter (V)",
+                title = Strings.pick(language, "Voltmeter (V)", "ವೋಲ್ಟ್ ಮೀಟರ್ (V)", "वोल्टमीटर (V)"),
                 value = measuredVoltage,
                 minValue = 0f,
                 maxValue = 12f,
@@ -111,7 +111,7 @@ fun OhmsLawSimulation(
             )
 
             ScientificMeter(
-                title = if (language == AppLanguage.KN) "ಅಮ್ಮೀಟರ್ (I)" else "Ammeter (I)",
+                title = Strings.pick(language, "Ammeter (I)", "ಅಮ್ಮೀಟರ್ (I)", "अमीटर (I)"),
                 value = currentAmp,
                 minValue = 0f,
                 maxValue = 1.5f,
@@ -136,7 +136,7 @@ fun OhmsLawSimulation(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ವಿದ್ಯುತ್ ಮಂಡಲ (Interactive Circuit)" else "Electric Circuit Schematic",
+                        text = Strings.pick(language, "Electric Circuit Schematic", "ವಿದ್ಯುತ್ ಮಂಡಲ (Interactive Circuit)", "विद्युत परिपथ (Interactive Circuit)"),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFE2E8F0)
@@ -303,7 +303,7 @@ fun OhmsLawSimulation(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (language == AppLanguage.KN) "ಬ್ಯಾಟರಿ ವಿಭವ (Supply):" else "Power Supply Voltage:",
+                            text = Strings.pick(language, "Power Supply Voltage:", "ಬ್ಯಾಟರಿ ವಿಭವ (Supply):", "बैटरी वोल्टेज (Supply):"),
                             fontSize = 11.sp,
                             color = Color(0xFFCBD5E1),
                             modifier = Modifier.weight(1f)
@@ -334,7 +334,7 @@ fun OhmsLawSimulation(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (language == AppLanguage.KN) "ರಿಯೋಸ್ಟಾಟ್ ರೋಧ (Rheostat):" else "Rheostat Resistance (R_var):",
+                            text = Strings.pick(language, "Rheostat Resistance (R_var):", "ರಿಯೋಸ್ಟಾಟ್ ರೋಧ (Rheostat):", "रियोस्टेट प्रतिरोध (Rheostat):"),
                             fontSize = 11.sp,
                             color = Color(0xFFCBD5E1),
                             modifier = Modifier.weight(1f)

@@ -113,8 +113,8 @@ fun NotificationCenterSheet(
                     modifier = Modifier.padding(bottom = 24.dp)
                 ) {
                     items(notifications) { notif ->
-                        val title = if (language == AppLanguage.KN) notif.titleKn else notif.titleEn
-                        val body = if (language == AppLanguage.KN) notif.bodyKn else notif.bodyEn
+                        val title = Strings.pick(language, notif.titleEn, notif.titleKn, notif.titleHi)
+                        val body = Strings.pick(language, notif.bodyEn, notif.bodyKn, notif.bodyHi)
                         Card(
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(

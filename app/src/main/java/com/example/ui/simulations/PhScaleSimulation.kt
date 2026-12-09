@@ -50,7 +50,8 @@ data class PhSample(
     val nameEn: String,
     val nameKn: String,
     val truePh: Float,
-    val color: Color
+    val color: Color,
+    val nameHi: String = nameEn
 )
 
 @Composable
@@ -60,13 +61,13 @@ fun PhScaleSimulation(
     modifier: Modifier = Modifier
 ) {
     val samples = listOf(
-        PhSample(1, "Hydrochloric Acid (0.1M)", "ಹೈಡ್ರೋಕ್ಲೋರಿಕ್ ಆಮ್ಲ (HCl)", 1.2f, Color(0xFFEF4444)),
-        PhSample(2, "Lemon Juice", "ನಿಂಬೆ ರಸ", 2.4f, Color(0xFFF97316)),
-        PhSample(3, "Tomato Juice", "ಟೊಮೆಟೊ ರಸ", 4.1f, Color(0xFFFBBF24)),
-        PhSample(4, "Pure Water (Neutral)", "ಶುದ್ಧ ನೀರು (ತಟಸ್ಥ)", 7.0f, Color(0xFF22C55E)),
-        PhSample(5, "Baking Soda Solution", "ಅಡುಗೆ ಸೋಡಾ ದ್ರಾವಣ", 8.4f, Color(0xFF06B6D4)),
-        PhSample(6, "Milk of Magnesia", "ಮಿಲ್ಕ್ ಆಫ್ ಮೆಗ್ನೀಷಿಯಾ", 10.5f, Color(0xFF3B82F6)),
-        PhSample(7, "Sodium Hydroxide (0.1M)", "ಸೋಡಿಯಂ ಹೈಡ್ರಾಕ್ಸೈಡ್ (NaOH)", 13.0f, Color(0xFF8B5CF6))
+        PhSample(1, "Hydrochloric Acid (0.1M)", "ಹೈಡ್ರೋಕ್ಲೋರಿಕ್ ಆಮ್ಲ (HCl)", 1.2f, Color(0xFFEF4444), "हाइड्रोक्लोरिक अम्ल (HCl)"),
+        PhSample(2, "Lemon Juice", "ನಿಂಬೆ ರಸ", 2.4f, Color(0xFFF97316), "नींबू का रस"),
+        PhSample(3, "Tomato Juice", "ಟೊಮೆಟೊ ರಸ", 4.1f, Color(0xFFFBBF24), "टमाटर का रस"),
+        PhSample(4, "Pure Water (Neutral)", "ಶುದ್ಧ ನೀರು (ತಟಸ್ಥ)", 7.0f, Color(0xFF22C55E), "शुद्ध जल (उदासीन)"),
+        PhSample(5, "Baking Soda Solution", "ಅಡುಗೆ ಸೋಡಾ ದ್ರಾವಣ", 8.4f, Color(0xFF06B6D4), "बेकिंग सोडा विलयन"),
+        PhSample(6, "Milk of Magnesia", "ಮಿಲ್ಕ್ ಆಫ್ ಮೆಗ್ನೀಷಿಯಾ", 10.5f, Color(0xFF3B82F6), "मिल्क ऑफ मैग्नीशिया"),
+        PhSample(7, "Sodium Hydroxide (0.1M)", "ಸೋಡಿಯಂ ಹೈಡ್ರಾಕ್ಸೈಡ್ (NaOH)", 13.0f, Color(0xFF8B5CF6), "सोडियम हाइड्रॉक्साइड (NaOH)")
     )
 
     var selectedSample by remember { mutableStateOf(samples[0]) }
@@ -80,7 +81,7 @@ fun PhScaleSimulation(
     Column(modifier = modifier.fillMaxWidth()) {
         // Solution Selector Chips Row
         Text(
-            text = if (language == AppLanguage.KN) "ಪರೀಕ್ಷಿಸಬೇಕಾದ ದ್ರಾವಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ:" else "Select Test Solution:",
+            text = Strings.pick(language, "Select Test Solution:", "ಪರೀಕ್ಷಿಸಬೇಕಾದ ದ್ರಾವಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ:", "परीक्षण विलयन चुनें:"),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFFCBD5E1),
@@ -111,7 +112,7 @@ fun PhScaleSimulation(
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = if (language == AppLanguage.KN) sample.nameKn else sample.nameEn,
+                        text = Strings.pick(language, sample.nameEn, sample.nameKn, sample.nameHi),
                         fontSize = 11.sp,
                         color = if (isSel) Color.White else Color(0xFF94A3B8),
                         fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
@@ -183,7 +184,7 @@ fun PhScaleSimulation(
                             .padding(8.dp)
                     ) {
                         Text(
-                            text = if (language == AppLanguage.KN) selectedSample.nameKn else selectedSample.nameEn,
+                            text = Strings.pick(language, selectedSample.nameEn, selectedSample.nameKn, selectedSample.nameHi),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFE2E8F0)
@@ -211,9 +212,9 @@ fun PhScaleSimulation(
                 ) {
                     Text(
                         text = if (!isDipped) {
-                            if (language == AppLanguage.KN) "pH ಪಟ್ಟಿಯನ್ನು ದ್ರಾವಣದಲ್ಲಿ ಅದ್ದಿ" else "Dip pH Strip into Solution"
+                            Strings.pick(language, "Dip pH Strip into Solution", "pH ಪಟ್ಟಿಯನ್ನು ದ್ರಾವಣದಲ್ಲಿ ಅದ್ದಿ", "pH पट्टी को विलयन में डुबोएं")
                         } else {
-                            if (language == AppLanguage.KN) "ಪಟ್ಟಿಯನ್ನು ಹೊರತೆಗೆಯಿರಿ" else "Remove Strip"
+                            Strings.pick(language, "Remove Strip", "ಪಟ್ಟಿಯನ್ನು ಹೊರತೆಗೆಯಿರಿ", "पट्टी बाहर निकालें")
                         },
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold

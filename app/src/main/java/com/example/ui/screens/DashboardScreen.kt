@@ -450,7 +450,7 @@ fun DashboardScreen(
             // Item 2: Subject Cards Grid (Physics, Chemistry, Biology)
             item {
                 Text(
-                    text = if (currentLanguage == AppLanguage.KN) "ವಿಷಯ ವಿಭಾಗಗಳು (Subject Categories)" else "Subject Categories",
+                    text = Strings.pick(currentLanguage, "Subject Categories", "ವಿಷಯ ವಿಭಾಗಗಳು (Subject Categories)", "विषय श्रेणियाँ (Subject Categories)"),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = DashboardPalette.TextPrimary
@@ -498,7 +498,7 @@ fun DashboardScreen(
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = if (currentLanguage == AppLanguage.KN) sub.titleKn else sub.titleEn,
+                                    text = sub.localizedTitle(currentLanguage),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     color = Color.White
@@ -597,7 +597,12 @@ fun DashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (currentLanguage == AppLanguage.KN) "ಲಭ್ಯವಿರುವ ಪ್ರಯೋಗಗಳು (${filteredExperiments.size})" else "Experiment Modules (${filteredExperiments.size})",
+                        text = Strings.pick(
+                            currentLanguage,
+                            "Experiment Modules (${filteredExperiments.size})",
+                            "ಲಭ್ಯವಿರುವ ಪ್ರಯೋಗಗಳು (${filteredExperiments.size})",
+                            "उपलब्ध प्रयोग (${filteredExperiments.size})"
+                        ),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = DashboardPalette.TextPrimary,
@@ -608,9 +613,9 @@ fun DashboardScreen(
 
             // Items: Experiment Module Cards
             items(filteredExperiments) { exp ->
-                val title = if (currentLanguage == AppLanguage.KN) exp.titleKn else exp.titleEn
-                val aim = if (currentLanguage == AppLanguage.KN) exp.aimKn else exp.aimEn
-                val syllabus = if (currentLanguage == AppLanguage.KN) exp.syllabusKn else exp.syllabusEn
+                val title = Strings.pick(currentLanguage, exp.titleEn, exp.titleKn, exp.titleHi)
+                val aim = Strings.pick(currentLanguage, exp.aimEn, exp.aimKn, exp.aimHi)
+                val syllabus = Strings.pick(currentLanguage, exp.syllabusEn, exp.syllabusKn, exp.syllabusHi)
 
                 val subColor = when (exp.subject) {
                     Subject.PHYSICS -> Color(0xFF8B5CF6)
@@ -636,7 +641,7 @@ fun DashboardScreen(
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
                                 Text(
-                                    text = if (currentLanguage == AppLanguage.KN) exp.subject.titleKn else exp.subject.titleEn,
+                                    text = exp.subject.localizedTitle(currentLanguage),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = subColor

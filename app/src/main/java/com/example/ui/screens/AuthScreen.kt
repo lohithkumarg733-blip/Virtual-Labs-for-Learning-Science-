@@ -169,7 +169,7 @@ fun AuthScreen(
                         Icon(Icons.Default.Language, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (currentLanguage == AppLanguage.EN) "ಕನ್ನಡ" else "ENG",
+                            text = currentLanguage.next().shortLabel,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White

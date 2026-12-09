@@ -100,7 +100,7 @@ fun PhotosynthesisSimulation(
             ) {
                 Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (language == AppLanguage.KN) "೬೦ಸೆ. ಟೈಮರ್" else "60s Timer",
+                        text = Strings.pick(language, "60s Timer", "೬೦ಸೆ. ಟೈಮರ್", "60 सेकंड टाइमर"),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -122,7 +122,7 @@ fun PhotosynthesisSimulation(
             ) {
                 Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ಗುಳ್ಳೆಗಳ ಎಣಿಕೆ (O₂)" else "O₂ Bubble Count",
+                        text = Strings.pick(language, "O₂ Bubble Count", "ಗುಳ್ಳೆಗಳ ಎಣಿಕೆ (O₂)", "O₂ बुलबुलों की संख्या"),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -247,7 +247,7 @@ fun PhotosynthesisSimulation(
                 // Distance Slider
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ಲ್ಯಾಂಪ್ ನ ದೂರ (Lamp Distance):" else "Lamp Distance (d):",
+                        text = Strings.pick(language, "Lamp Distance (d):", "ಲ್ಯಾಂಪ್ ನ ದೂರ (Lamp Distance):", "लैंप की दूरी (Lamp Distance):"),
                         fontSize = 12.sp,
                         color = Color(0xFFE2E8F0),
                         modifier = Modifier.weight(1f)

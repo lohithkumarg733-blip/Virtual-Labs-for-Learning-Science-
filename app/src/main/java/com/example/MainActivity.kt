@@ -122,7 +122,7 @@ fun VirtualLabsApp(
             language = language,
             pastTickets = feedbackTickets,
             currentExperimentTitle = selectedExperiment?.let {
-                if (language == com.example.model.AppLanguage.KN) it.titleKn else it.titleEn
+                com.example.model.Strings.pick(language, it.titleEn, it.titleKn, it.titleHi)
             } ?: "General Lab",
             onDismiss = { viewModel.closeFeedbackDialog() },
             onSubmitTicket = { ticket ->

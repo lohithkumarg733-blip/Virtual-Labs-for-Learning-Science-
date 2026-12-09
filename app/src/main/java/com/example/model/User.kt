@@ -14,10 +14,12 @@ data class StudentProfile(
     val averageScorePercent: Int = 0
 )
 
-enum class Subject(val id: String, val titleEn: String, val titleKn: String) {
-    PHYSICS("physics", "Physics", "ಭೌತಶಾಸ್ತ್ರ"),
-    CHEMISTRY("chemistry", "Chemistry", "ರಸಾಯನಶಾಸ್ತ್ರ"),
-    BIOLOGY("biology", "Biology", "ಜೀವಶಾಸ್ತ್ರ")
+enum class Subject(val id: String, val titleEn: String, val titleKn: String, val titleHi: String) {
+    PHYSICS("physics", "Physics", "ಭೌತಶಾಸ್ತ್ರ", "भौतिक विज्ञान"),
+    CHEMISTRY("chemistry", "Chemistry", "ರಸಾಯನಶಾಸ್ತ್ರ", "रसायन विज्ञान"),
+    BIOLOGY("biology", "Biology", "ಜೀವಶಾಸ್ತ್ರ", "जीव विज्ञान");
+
+    fun localizedTitle(lang: AppLanguage): String = Strings.pick(lang, titleEn, titleKn, titleHi)
 }
 
 enum class ExperimentTab(val index: Int, val titleKey: String) {

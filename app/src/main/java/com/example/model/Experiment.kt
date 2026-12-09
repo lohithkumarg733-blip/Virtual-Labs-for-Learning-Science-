@@ -8,7 +8,10 @@ data class QuizQuestion(
     val optionsKn: List<String>,
     val correctIndex: Int,
     val explanationEn: String,
-    val explanationKn: String
+    val explanationKn: String,
+    val questionHi: String = questionEn,
+    val optionsHi: List<String> = optionsEn,
+    val explanationHi: String = explanationEn
 )
 
 data class ApparatusItem(
@@ -16,7 +19,9 @@ data class ApparatusItem(
     val nameKn: String,
     val specification: String,
     val roleEn: String,
-    val roleKn: String
+    val roleKn: String,
+    val nameHi: String = nameEn,
+    val roleHi: String = roleEn
 )
 
 data class Experiment(
@@ -47,7 +52,16 @@ data class Experiment(
     val yLabelKn: String,
     val xUnit: String,
     val yUnit: String,
-    val quizQuestions: List<QuizQuestion>
+    val quizQuestions: List<QuizQuestion>,
+    val titleHi: String = titleEn,
+    val aimHi: String = aimEn,
+    val syllabusHi: String = syllabusEn,
+    val learningObjectivesHi: List<String> = learningObjectivesEn,
+    val corePrincipleHi: String = corePrincipleEn,
+    val formulaExplanationHi: String = formulaExplanationEn,
+    val precautionsHi: List<String> = precautionsEn,
+    val xLabelHi: String = xLabelEn,
+    val yLabelHi: String = yLabelEn
 )
 
 data class ObservationRow(
@@ -78,5 +92,7 @@ data class NotificationItem(
     val bodyKn: String,
     val timeAgo: String,
     val isRead: Boolean = false,
-    val tag: String = "Curriculum"
+    val tag: String = "Curriculum",
+    val titleHi: String = titleEn,
+    val bodyHi: String = bodyEn
 )

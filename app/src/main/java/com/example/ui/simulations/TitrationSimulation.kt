@@ -125,7 +125,7 @@ fun TitrationSimulation(
             ) {
                 Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ಬ್ಯುರೆಟ್ NaOH ಗಾತ್ರ" else "NaOH Volume Added",
+                        text = Strings.pick(language, "NaOH Volume Added", "ಬ್ಯುರೆಟ್ NaOH ಗಾತ್ರ", "मिलाया गया NaOH आयतन"),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -147,7 +147,7 @@ fun TitrationSimulation(
             ) {
                 Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ದ್ರಾವಣದ pH ಮೌಲ್ಯ" else "Solution pH",
+                        text = Strings.pick(language, "Solution pH", "ದ್ರಾವಣದ pH ಮೌಲ್ಯ", "विलयन का pH"),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -302,7 +302,7 @@ fun TitrationSimulation(
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = if (language == AppLanguage.KN) "ಅಂತಿಮ ತಟಸ್ಥ ಬಿಂದು ತಲುಪಿದೆ!" else "Endpoint Reached! (Pink)",
+                                text = Strings.pick(language, "Endpoint Reached! (Pink)", "ಅಂತಿಮ ತಟಸ್ಥ ಬಿಂದು ತಲುಪಿದೆ!", "अंतिम बिंदु प्राप्त हुआ! (गुलाबी)"),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFFCE7F3)

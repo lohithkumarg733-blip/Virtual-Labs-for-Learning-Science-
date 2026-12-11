@@ -1,6 +1,11 @@
 package com.example.ui.simulations
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -55,6 +60,7 @@ import com.example.model.ObservationRow
 import com.example.model.Strings
 import kotlinx.coroutines.delay
 import kotlin.math.log10
+import kotlin.math.sqrt
 
 @Composable
 fun TitrationSimulation(
@@ -64,11 +70,28 @@ fun TitrationSimulation(
 ) {
     var naohAddedMl by remember { mutableFloatStateOf(0.0f) }
     var flowRateState by remember { mutableIntStateOf(0) } // 0: Closed, 1: Dropwise (0.2 mL/s), 2: Stream (1.0 mL/s)
-    var initialBuretteReading by remember { mutableFloatStateOf(0.0f) }
+    var trialCounter by remember { mutableIntStateOf(1) }
+
+    // Smooth continuous droplet animation phase when valve is open
+    val infiniteTransition = rememberInfiniteTransition(label = "titration_droplets")
+    val dropletPhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = if (flowRateState == 2) 220 else 450,
+                easing = LinearEasing
+            ),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "droplet_phase"
+    )
 
     // Titration chemistry: 10 mL of 0.1 M HCl titrated with 0.1 M NaOH
     // Equivalence point is at exactly 10.0 mL of NaOH
-    val equivalenceMl = 10.0f
+    val acidVolumeMl = 10.0
+    val acidMolarity = 0.1
+    val baseMolarity = 0.1
 
     // Live continuous dripping effect
     LaunchedEffect(flowRateState) {
@@ -86,19 +109,12 @@ fun TitrationSimulation(
         }
     }
 
-    // Dynamic pH calculation
-    val livePh = when {
-        naohAddedMl < equivalenceMl - 0.05f -> {
-            val hPlusRemaining = (1.0f - (naohAddedMl / equivalenceMl)) * 0.1f
-            (-log10(hPlusRemaining.coerceAtLeast(1e-6f))).coerceIn(1.0f, 4.5f)
-        }
-        naohAddedMl in (equivalenceMl - 0.05f)..(equivalenceMl + 0.05f) -> 7.0f // Neutral
-        else -> {
-            val ohExcess = ((naohAddedMl - equivalenceMl) / (10.0f + naohAddedMl)) * 0.1f
-            val pOH = -log10(ohExcess.coerceAtLeast(1e-6f))
-            (14.0f - pOH).coerceIn(8.5f, 13.0f)
-        }
-    }
+    // Exact strong acid / strong base charge-balance pH calculation (smooth through pH 7.00 at 10.0 mL)
+    val totalVolMl = acidVolumeMl + naohAddedMl
+    val netAcidExcess = (acidMolarity * acidVolumeMl - baseMolarity * naohAddedMl) / totalVolMl
+    val kw = 1e-14
+    val hPlus = (netAcidExcess + sqrt(netAcidExcess * netAcidExcess + 4.0 * kw)) / 2.0
+    val livePh = (-log10(hPlus.coerceAtLeast(1e-14))).toFloat().coerceIn(1.0f, 13.0f)
 
     // Solution color in flask: Colorless (water clear) below pH 8.2, permanent light pink above pH 8.2
     val flaskColor by animateColorAsState(
@@ -246,7 +262,7 @@ fun TitrationSimulation(
 
                         // Falling droplets animation when valve is open
                         if (flowRateState > 0) {
-                            val dropletY = tapY + 18.dp.toPx() + ((System.currentTimeMillis() % 400) / 400f) * 25.dp.toPx()
+                            val dropletY = tapY + 18.dp.toPx() + dropletPhase * 25.dp.toPx()
                             drawCircle(
                                 color = Color(0xFF38BDF8),
                                 radius = 3.dp.toPx(),
@@ -328,7 +344,7 @@ fun TitrationSimulation(
                     ) {
                         Icon(Icons.Default.Stop, contentDescription = "Close Tap", modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Close Tap", fontSize = 11.sp)
+                        Text(if (language == AppLanguage.KN) "ಮುಚ್ಚಿ" else "Close Tap", fontSize = 11.sp)
                     }
 
                     OutlinedButton(
@@ -341,7 +357,7 @@ fun TitrationSimulation(
                             containerColor = if (flowRateState == 1) Color(0xFF065F46) else Color.Transparent
                         )
                     ) {
-                        Text("Dropwise", fontSize = 11.sp)
+                        Text(if (language == AppLanguage.KN) "ಹನಿ ಹನಿಯಾಗಿ" else "Dropwise", fontSize = 11.sp)
                     }
 
                     OutlinedButton(
@@ -354,7 +370,7 @@ fun TitrationSimulation(
                             containerColor = if (flowRateState == 2) Color(0xFF0369A1) else Color.Transparent
                         )
                     ) {
-                        Text("Stream", fontSize = 11.sp)
+                        Text(if (language == AppLanguage.KN) "ಧಾರೆಯಾಗಿ" else "Stream", fontSize = 11.sp)
                     }
 
                     OutlinedButton(
@@ -375,34 +391,46 @@ fun TitrationSimulation(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Log observation button
+        // Log observation button (requires NaOH > 0 mL added)
+        val canLogTitration = naohAddedMl > 0.0f
         Button(
             onClick = {
-                val initRead = initialBuretteReading
-                val finalRead = naohAddedMl
-                val consumed = finalRead - initRead
+                val consumed = naohAddedMl.toDouble()
+                val calcHclMolarity = (baseMolarity * consumed) / acidVolumeMl
                 onLogObservation(
                     ObservationRow(
                         trialNumber = 0,
-                        val1 = initRead.toDouble(),
-                        val2 = finalRead.toDouble(),
-                        val3 = consumed.toDouble(),
-                        label1 = "Burette Initial (mL)",
-                        label2 = "Burette Final (mL)",
-                        label3 = "NaOH Used (mL)"
+                        val1 = trialCounter.toDouble(),
+                        val2 = consumed,
+                        val3 = calcHclMolarity,
+                        label1 = "Trial #",
+                        label2 = "NaOH Used (mL)",
+                        label3 = "HCl Molarity (M)"
                     )
                 )
+                trialCounter += 1
             },
+            enabled = canLogTitration,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("log_titration_btn"),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007A87)),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF007A87),
+                disabledContainerColor = Color(0xFF1E293B),
+                disabledContentColor = Color(0xFF64748B)
+            ),
             shape = RoundedCornerShape(10.dp)
         ) {
             Icon(Icons.Default.Add, contentDescription = "Log Data")
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = Strings.get("log_reading", language),
+                text = if (canLogTitration) {
+                    Strings.get("log_reading", language)
+                } else if (language == AppLanguage.KN) {
+                    "ದಾಖಲಿಸಲು NaOH ಸೇರಿಸಿ"
+                } else {
+                    "Add NaOH before logging trial"
+                },
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp
             )

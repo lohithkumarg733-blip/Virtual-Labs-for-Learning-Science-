@@ -1,5 +1,11 @@
 package com.example.ui.simulations
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,6 +41,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,24 +72,46 @@ fun PhotosynthesisSimulation(
     var countedBubbles by remember { mutableIntStateOf(0) }
 
     // Rate: bubbles per minute = 60 * (20 / d)^2
-    val bubbleRatePerMin = (75.0f * (20.0f / lampDistanceCm) * (20.0f / lampDistanceCm)).coerceIn(5f, 120f)
+    val bubbleRatePerMin = (60.0f * (20.0f / lampDistanceCm) * (20.0f / lampDistanceCm)).coerceIn(4f, 120f)
     val msPerBubble = (60000f / bubbleRatePerMin).toLong()
+    val currentMsPerBubble by rememberUpdatedState(msPerBubble)
 
-    // 60-second timer and auto bubble generator
+    // Smooth rising oxygen bubble animation driven by Compose transition
+    val infiniteTransition = rememberInfiniteTransition(label = "oxygen_bubbles")
+    val bubbleAnimT by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = (60000f / bubbleRatePerMin).toInt().coerceIn(450, 2500),
+                easing = LinearEasing
+            ),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "bubble_anim"
+    )
+
+    // 60-second timer and accumulator-based bubble generator (preserves phase across slider moves)
     LaunchedEffect(timerRunning) {
+        var msAccumulatedForSecond = 0L
+        var msAccumulatedForBubble = 0L
+        val tickMs = 50L
         while (timerRunning && secondsLeft > 0) {
-            delay(1000)
-            secondsLeft -= 1
+            delay(tickMs)
+            msAccumulatedForSecond += tickMs
+            msAccumulatedForBubble += tickMs
+            if (msAccumulatedForSecond >= 1000L) {
+                msAccumulatedForSecond -= 1000L
+                secondsLeft -= 1
+            }
+            val interval = currentMsPerBubble.coerceAtLeast(tickMs)
+            while (msAccumulatedForBubble >= interval) {
+                msAccumulatedForBubble -= interval
+                countedBubbles += 1
+            }
         }
         if (secondsLeft == 0) {
             timerRunning = false
-        }
-    }
-
-    LaunchedEffect(timerRunning, lampDistanceCm) {
-        while (timerRunning) {
-            delay(msPerBubble)
-            countedBubbles += 1
         }
     }
 
@@ -205,7 +234,7 @@ fun PhotosynthesisSimulation(
                         drawArc(color = Color.White, startAngle = 180f, sweepAngle = 180f, useCenter = false, topLeft = Offset(beakerX - tubeW / 2, tubeTop - 4.dp.toPx()), size = androidx.compose.ui.geometry.Size(tubeW, 8.dp.toPx()), style = Stroke(1.5.dp.toPx()))
 
                         // Rising oxygen bubbles animation
-                        val animT = (System.currentTimeMillis() % 1000) / 1000f
+                        val animT = bubbleAnimT
                         val b1Y = plantBottom - 25.dp.toPx() - (animT * 40.dp.toPx())
                         val b2Y = plantBottom - 15.dp.toPx() - (((animT + 0.5f) % 1f) * 40.dp.toPx())
                         drawCircle(color = Color.White, radius = 2.5.dp.toPx(), center = Offset(beakerX, b1Y))
@@ -292,7 +321,14 @@ fun PhotosynthesisSimulation(
                     ) {
                         Icon(if (timerRunning) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = "Timer")
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (timerRunning) "Stop 60s" else "Start 60s", fontSize = 11.sp)
+                        Text(
+                            text = if (timerRunning) {
+                                if (language == AppLanguage.KN) "೬೦ಸೆ ನಿಲ್ಲಿಸಿ" else "Stop 60s"
+                            } else {
+                                if (language == AppLanguage.KN) "೬೦ಸೆ ಪ್ರಾರಂಭಿಸಿ" else "Start 60s"
+                            },
+                            fontSize = 11.sp
+                        )
                     }
 
                     OutlinedButton(
@@ -308,7 +344,7 @@ fun PhotosynthesisSimulation(
                     ) {
                         Icon(Icons.Default.Refresh, contentDescription = "Reset")
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Reset", fontSize = 11.sp)
+                        Text(if (language == AppLanguage.KN) "ಮರುಹೊಂದಿಸಿ" else "Reset", fontSize = 11.sp)
                     }
                 }
             }
@@ -316,10 +352,15 @@ fun PhotosynthesisSimulation(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Log observation button
+        // Log observation button (normalizes partial timer runs to bubbles/min)
         Button(
             onClick = {
-                val rate = if (countedBubbles > 0) countedBubbles else bubbleRatePerMin.roundToInt()
+                val elapsedSeconds = 60 - secondsLeft
+                val rate = when {
+                    elapsedSeconds > 0 && countedBubbles > 0 ->
+                        (countedBubbles * 60.0 / elapsedSeconds).roundToInt()
+                    else -> bubbleRatePerMin.roundToInt()
+                }
                 onLogObservation(
                     ObservationRow(
                         trialNumber = 0,

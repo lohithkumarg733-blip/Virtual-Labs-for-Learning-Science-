@@ -41,6 +41,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -88,8 +89,8 @@ fun AuthScreen(
 ) {
     var selectedRole by remember { mutableStateOf("Student") }
     var fullName by remember { mutableStateOf("") }
-    var selectedGrade by remember { mutableStateOf("Class 10") }
-    var selectedTeacherSubject by remember { mutableStateOf("All Science") }
+    var selectedGrade by remember { mutableStateOf("") }
+    var selectedTeacherSubject by remember { mutableStateOf("") }
     var rollOrEmployeeId by remember { mutableStateOf("") }
     var schoolName by remember { mutableStateOf("") }
 
@@ -113,12 +114,29 @@ fun AuthScreen(
     val isTeacher = selectedRole == "Teacher"
 
     val isFullNameValid = fullName.trim().length >= 2
+    val isGradeOrSubjectValid = if (isTeacher) selectedTeacherSubject.isNotEmpty() else selectedGrade.isNotEmpty()
     val isIdValid = rollOrEmployeeId.trim().isNotEmpty()
     val isSchoolValid = schoolName.trim().length >= 2
-    val isPhoneValid = phoneNumber.length == 10
+    val isPhoneValid = phoneNumber.length == 10 && phoneNumber.all { it.isDigit() }
     val isGmailValid = GMAIL_REGEX.matches(gmailAddress.trim())
     val isContactValid = if (contactMethod == ContactMethod.PHONE) isPhoneValid else isGmailValid
-    val areAllDetailsValid = isFullNameValid && isIdValid && isSchoolValid && isContactValid
+
+    val completedFieldsCount = listOf(
+        isFullNameValid,
+        isGradeOrSubjectValid,
+        isIdValid,
+        isSchoolValid,
+        isContactValid
+    ).count { it }
+    val areAllDetailsValid = completedFieldsCount == 5
+
+    fun resetOtpIfNeeded() {
+        if (isOtpSent) {
+            isOtpSent = false
+            enteredOtp = ""
+            otpError = null
+        }
+    }
 
     LaunchedEffect(isOtpSent) {
         if (isOtpSent) {
@@ -257,8 +275,42 @@ fun AuthScreen(
                         text = Strings.get("onboarding_subtitle", currentLanguage),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8),
-                        modifier = Modifier.padding(bottom = 12.dp)
+                        modifier = Modifier.padding(bottom = 10.dp)
                     )
+
+                    // Required Details Progress Bar (0/5 to 5/5)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${Strings.get("fields_progress", currentLanguage)}: $completedFieldsCount / 5",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (areAllDetailsValid) Color(0xFF34D399) else Color(0xFFFBBF24),
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (areAllDetailsValid) {
+                            Icon(
+                                Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = Color(0xFF34D399),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    LinearProgressIndicator(
+                        progress = { completedFieldsCount / 5f },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = if (areAllDetailsValid) Color(0xFF10B981) else Color(0xFF00E5FF),
+                        trackColor = Color(0xFF1E293B)
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     // Role Selector: Student / Teacher
                     Row(
@@ -271,9 +323,7 @@ fun AuthScreen(
                                 selected = isSel,
                                 onClick = {
                                     selectedRole = role
-                                    isOtpSent = false
-                                    enteredOtp = ""
-                                    otpError = null
+                                    resetOtpIfNeeded()
                                     formErrorBanner = null
                                 },
                                 label = {
@@ -314,6 +364,7 @@ fun AuthScreen(
                         onValueChange = {
                             fullName = it
                             formErrorBanner = null
+                            resetOtpIfNeeded()
                         },
                         label = { Text("${Strings.get("full_name", currentLanguage)} *") },
                         leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color(0xFF38BDF8)) },
@@ -336,15 +387,16 @@ fun AuthScreen(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // 2. Grade (for Student) or Subject Specialty (for Teacher)
+                    // 2. Grade (for Student) or Subject Specialty (for Teacher) — MUST be explicitly selected
                     Text(
                         text = if (isTeacher) {
-                            Strings.get("subject_specialty", currentLanguage)
+                            "${Strings.get("subject_specialty", currentLanguage)} *"
                         } else {
-                            Strings.get("grade_class", currentLanguage)
+                            "${Strings.get("grade_class", currentLanguage)} *"
                         },
                         fontSize = 11.sp,
-                        color = Color(0xFFCBD5E1),
+                        fontWeight = FontWeight.Bold,
+                        color = if (showValidationErrors && !isGradeOrSubjectValid) Color(0xFFEF4444) else Color(0xFFCBD5E1),
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
 
@@ -360,9 +412,22 @@ fun AuthScreen(
                                         .weight(1f)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(if (isSel) Color(0xFF007A87) else Color(0xFF1E293B))
-                                        .border(1.dp, if (isSel) Color(0xFF00E5FF) else Color(0xFF334155), RoundedCornerShape(8.dp))
-                                        .clickable { selectedGrade = g }
-                                        .padding(vertical = 8.dp),
+                                        .border(
+                                            1.dp,
+                                            when {
+                                                isSel -> Color(0xFF00E5FF)
+                                                showValidationErrors && !isGradeOrSubjectValid -> Color(0xFFEF4444)
+                                                else -> Color(0xFF334155)
+                                            },
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                        .clickable {
+                                            selectedGrade = g
+                                            formErrorBanner = null
+                                            resetOtpIfNeeded()
+                                        }
+                                        .padding(vertical = 8.dp)
+                                        .testTag("grade_chip_${g.replace(" ", "_").lowercase()}"),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
@@ -386,9 +451,22 @@ fun AuthScreen(
                                         .weight(1f)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(if (isSel) Color(0xFF4F46E5) else Color(0xFF1E293B))
-                                        .border(1.dp, if (isSel) Color(0xFF818CF8) else Color(0xFF334155), RoundedCornerShape(8.dp))
-                                        .clickable { selectedTeacherSubject = subj }
-                                        .padding(vertical = 8.dp),
+                                        .border(
+                                            1.dp,
+                                            when {
+                                                isSel -> Color(0xFF818CF8)
+                                                showValidationErrors && !isGradeOrSubjectValid -> Color(0xFFEF4444)
+                                                else -> Color(0xFF334155)
+                                            },
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                        .clickable {
+                                            selectedTeacherSubject = subj
+                                            formErrorBanner = null
+                                            resetOtpIfNeeded()
+                                        }
+                                        .padding(vertical = 8.dp)
+                                        .testTag("subject_chip_${subj.replace(" ", "_").lowercase()}"),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
@@ -402,6 +480,19 @@ fun AuthScreen(
                         }
                     }
 
+                    if (showValidationErrors && !isGradeOrSubjectValid) {
+                        Text(
+                            text = if (isTeacher) {
+                                Strings.get("err_subject_specialty", currentLanguage)
+                            } else {
+                                Strings.get("err_grade_class", currentLanguage)
+                            },
+                            color = Color(0xFFEF4444),
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(10.dp))
 
                     // 3. Roll Number (Student) or Teacher / Employee ID (Teacher) (Required)
@@ -410,6 +501,7 @@ fun AuthScreen(
                         onValueChange = {
                             rollOrEmployeeId = it
                             formErrorBanner = null
+                            resetOtpIfNeeded()
                         },
                         label = {
                             Text(
@@ -453,6 +545,7 @@ fun AuthScreen(
                         onValueChange = {
                             schoolName = it
                             formErrorBanner = null
+                            resetOtpIfNeeded()
                         },
                         label = { Text("${Strings.get("school_name", currentLanguage)} *") },
                         leadingIcon = { Icon(Icons.Default.School, contentDescription = null, tint = Color(0xFF38BDF8)) },
@@ -489,11 +582,7 @@ fun AuthScreen(
                         )
                         if (isOtpSent) {
                             TextButton(
-                                onClick = {
-                                    isOtpSent = false
-                                    enteredOtp = ""
-                                    otpError = null
-                                },
+                                onClick = { resetOtpIfNeeded() },
                                 modifier = Modifier.testTag("change_contact_btn")
                             ) {
                                 Icon(Icons.Default.Edit, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(14.dp))
@@ -516,9 +605,7 @@ fun AuthScreen(
                             selected = contactMethod == ContactMethod.PHONE,
                             onClick = {
                                 contactMethod = ContactMethod.PHONE
-                                isOtpSent = false
-                                enteredOtp = ""
-                                otpError = null
+                                resetOtpIfNeeded()
                                 formErrorBanner = null
                             },
                             label = { Text(Strings.get("phone_number", currentLanguage), fontSize = 11.sp) },
@@ -537,9 +624,7 @@ fun AuthScreen(
                             selected = contactMethod == ContactMethod.GMAIL,
                             onClick = {
                                 contactMethod = ContactMethod.GMAIL
-                                isOtpSent = false
-                                enteredOtp = ""
-                                otpError = null
+                                resetOtpIfNeeded()
                                 formErrorBanner = null
                             },
                             label = { Text("Gmail", fontSize = 11.sp) },
@@ -827,13 +912,14 @@ fun AuthScreen(
                                 }
                             }
 
-                            // Verify & Login Button (Strictly gated on ALL fields + exact OTP match)
+                            // Verify & Login Button (Strictly disabled & blocked unless ALL 5 details + exact 6-digit OTP match)
+                            val canSubmitLogin = areAllDetailsValid && enteredOtp.length == 6
                             Button(
                                 onClick = {
                                     showValidationErrors = true
                                     if (!areAllDetailsValid) {
                                         formErrorBanner = Strings.get("err_fill_all", currentLanguage)
-                                        isOtpSent = false
+                                        resetOtpIfNeeded()
                                         return@Button
                                     }
                                     if (enteredOtp.isNotEmpty() &&
@@ -855,11 +941,15 @@ fun AuthScreen(
                                         otpError = Strings.get("err_otp_invalid", currentLanguage)
                                     }
                                 },
+                                enabled = canSubmitLogin,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp)
                                     .testTag("verify_enter_btn"),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007A87)),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF007A87),
+                                    disabledContainerColor = Color(0xFF334155)
+                                ),
                                 shape = RoundedCornerShape(10.dp)
                             ) {
                                 Icon(Icons.Default.CheckCircle, contentDescription = null)

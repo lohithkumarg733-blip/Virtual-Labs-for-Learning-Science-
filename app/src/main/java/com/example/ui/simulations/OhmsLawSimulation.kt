@@ -144,7 +144,11 @@ fun OhmsLawSimulation(
                     Spacer(modifier = Modifier.weight(1f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = if (isSwitchClosed) "CIRCUIT CLOSED (ON)" else "CIRCUIT OPEN (OFF)",
+                            text = if (language == AppLanguage.KN) {
+                                if (isSwitchClosed) "ಮಂಡಲ ಮುಚ್ಚಿದೆ (ON)" else "ಮಂಡಲ ತೆರೆದಿದೆ (OFF)"
+                            } else {
+                                if (isSwitchClosed) "CIRCUIT CLOSED (ON)" else "CIRCUIT OPEN (OFF)"
+                            },
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isSwitchClosed) Color(0xFF10B981) else Color(0xFFEF4444)
@@ -247,28 +251,41 @@ fun OhmsLawSimulation(
                         drawLine(color = Color(0xFFE11D48), start = Offset(resX + 6.dp.toPx(), resY), end = Offset(resX - 6.dp.toPx(), resY + 15.dp.toPx()), strokeWidth = 2.5.dp.toPx())
                         drawLine(color = Color(0xFFE11D48), start = Offset(resX - 6.dp.toPx(), resY + 15.dp.toPx()), end = Offset(resX, resY + 25.dp.toPx()), strokeWidth = 2.5.dp.toPx())
 
-                        // 4. Indicator Light Bulb (Bottom horizontal branch)
-                        val bulbX = padX + rectW * 0.5f
-                        val bulbY = padY + rectH
+                        // 4. Series Ammeter Indicator (Bottom horizontal branch)
+                        // Kept as an ideal ammeter (0 Ω) so totalResistance = rheostat + 10 Ω wire matches the math.
+                        val ammeterX = padX + rectW * 0.5f
+                        val ammeterY = padY + rectH
                         drawRect(
                             color = Color(0xFF070D18),
-                            topLeft = Offset(bulbX - 15.dp.toPx(), bulbY - 15.dp.toPx()),
+                            topLeft = Offset(ammeterX - 15.dp.toPx(), ammeterY - 15.dp.toPx()),
                             size = Size(30.dp.toPx(), 30.dp.toPx())
                         )
-                        // Glow circle
-                        val glowAlpha = if (isSwitchClosed) (powerWatts / 5f).coerceIn(0.1f, 0.85f) else 0f
+                        val glowAlpha = if (isSwitchClosed && currentAmp > 0.01f) (powerWatts / 5f).coerceIn(0.1f, 0.85f) else 0f
                         if (glowAlpha > 0f) {
                             drawCircle(
-                                color = Color(0xFFFFD54F).copy(alpha = glowAlpha),
-                                radius = 22.dp.toPx(),
-                                center = Offset(bulbX, bulbY)
+                                color = Color(0xFFF59E0B).copy(alpha = glowAlpha * 0.45f),
+                                radius = 20.dp.toPx(),
+                                center = Offset(ammeterX, ammeterY)
                             )
                         }
                         drawCircle(
-                            color = if (isSwitchClosed && powerWatts > 0.05f) Color(0xFFFFFBEB) else Color(0xFF334155),
-                            radius = 10.dp.toPx(),
-                            center = Offset(bulbX, bulbY),
+                            color = if (isSwitchClosed && currentAmp > 0.01f) Color(0xFFF59E0B) else Color(0xFF334155),
+                            radius = 11.dp.toPx(),
+                            center = Offset(ammeterX, ammeterY),
                             style = Stroke(width = 2.dp.toPx())
+                        )
+                        // 'A' symbol inside ammeter circle
+                        val aTop = Offset(ammeterX, ammeterY - 5.dp.toPx())
+                        val aLeft = Offset(ammeterX - 4.dp.toPx(), ammeterY + 5.dp.toPx())
+                        val aRight = Offset(ammeterX + 4.dp.toPx(), ammeterY + 5.dp.toPx())
+                        val aColor = if (isSwitchClosed && currentAmp > 0.01f) Color(0xFFFDE68A) else Color(0xFF64748B)
+                        drawLine(color = aColor, start = aTop, end = aLeft, strokeWidth = 1.8.dp.toPx())
+                        drawLine(color = aColor, start = aTop, end = aRight, strokeWidth = 1.8.dp.toPx())
+                        drawLine(
+                            color = aColor,
+                            start = Offset(ammeterX - 2.5.dp.toPx(), ammeterY + 1.5.dp.toPx()),
+                            end = Offset(ammeterX + 2.5.dp.toPx(), ammeterY + 1.5.dp.toPx()),
+                            strokeWidth = 1.8.dp.toPx()
                         )
 
                         // Animated electrons when circuit is ON
@@ -361,32 +378,44 @@ fun OhmsLawSimulation(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Log reading action button
+                // Log reading action button (disabled when circuit is open or V = 0 so I > 0)
+                val canLog = isSwitchClosed && currentAmp > 0.001f
                 Button(
                     onClick = {
-                        val calcR = if (currentAmp > 0f) (measuredVoltage / currentAmp).toDouble() else 10.0
+                        val calcR = (measuredVoltage / currentAmp).toDouble()
                         onLogObservation(
                             ObservationRow(
                                 trialNumber = 0,
-                                val1 = measuredVoltage.toDouble(),
-                                val2 = currentAmp.toDouble(),
+                                val1 = currentAmp.toDouble(),
+                                val2 = measuredVoltage.toDouble(),
                                 val3 = calcR,
-                                label1 = "Voltage (V)",
-                                label2 = "Current (I)",
+                                label1 = "Current (I)",
+                                label2 = "Voltage (V)",
                                 label3 = "Resistance (Ω)"
                             )
                         )
                     },
+                    enabled = canLog,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("log_observation_btn"),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007A87)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF007A87),
+                        disabledContainerColor = Color(0xFF1E293B),
+                        disabledContentColor = Color(0xFF64748B)
+                    ),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = "Log Data")
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = Strings.get("log_reading", language),
+                        text = if (canLog) {
+                            Strings.get("log_reading", language)
+                        } else if (language == AppLanguage.KN) {
+                            "ಓದಲು ಮಂಡಲವನ್ನು ಆನ್ ಮಾಡಿ (I > 0)"
+                        } else {
+                            "Close switch & set V > 0 to log"
+                        },
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )

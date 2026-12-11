@@ -77,7 +77,21 @@ object Strings {
             "ಮುಂದುವರಿಯುವ ಮೊದಲು ಎಲ್ಲಾ ಅಗತ್ಯ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.",
             "आगे बढ़ने से पहले कृपया सभी आवश्यक विवरण भरें।"
         ),
-        "err_full_name" to LocalizedString("Full Name is required", "ಪೂರ್ಣ ಹೆಸರು ಅಗತ್ಯವಿದೆ", "पूरा नाम आवश्यक है"),
+        "err_full_name" to LocalizedString(
+            "Full Name is required (min 2 characters)",
+            "ಪೂರ್ಣ ಹೆಸರು ಅಗತ್ಯವಿದೆ (ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳು)",
+            "पूरा नाम आवश्यक है (न्यूनतम 2 अक्षर)"
+        ),
+        "err_grade_class" to LocalizedString(
+            "Please select your Grade / Class",
+            "ದಯವಿಟ್ಟು ನಿಮ್ಮ ತರಗತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+            "कृपया अपनी कक्षा / श्रेणी चुनें"
+        ),
+        "err_subject_specialty" to LocalizedString(
+            "Please select your Teaching Subject",
+            "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಬೋಧನಾ ವಿಷಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+            "कृपया अपना शिक्षण विषय चुनें"
+        ),
         "err_roll_number" to LocalizedString("Roll / Reg Number is required", "ರೋಲ್ / ನೋಂದಣಿ ಸಂಖ್ಯೆ ಅಗತ್ಯವಿದೆ", "रोल / पंजीकरण संख्या आवश्यक है"),
         "err_teacher_id" to LocalizedString("Teacher / Employee ID is required", "ಶಿಕ್ಷಕರ ಐಡಿ ಅಗತ್ಯವಿದೆ", "शिक्षक आईडी आवश्यक है"),
         "err_school_name" to LocalizedString("School / Institute Name is required", "ಶಾಲೆ / ಕಾಲೇಜಿನ ಹೆಸರು ಅಗತ್ಯವಿದೆ", "स्कूल / संस्थान का नाम आवश्यक है"),
@@ -87,6 +101,11 @@ object Strings {
             "Invalid 6-digit OTP. Please enter the exact verification code.",
             "ತಪ್ಪಾದ 6-ಅಂಕಿಯ OTP. ದಯವಿಟ್ಟು ಸರಿಯಾದ ಕೋಡ್ ನಮೂದಿಸಿ.",
             "अमान्य 6-अंकीय OTP। कृपया सही सत्यापन कोड दर्ज करें।"
+        ),
+        "fields_progress" to LocalizedString(
+            "Required Details Completed",
+            "ಭರ್ತಿಯಾದ ಅಗತ್ಯ ವಿವರಗಳು",
+            "आवश्यक विवरण पूर्ण हुए"
         ),
         "fill_all_hint" to LocalizedString(
             "Fill every field and verify OTP via Phone or Gmail to login.",

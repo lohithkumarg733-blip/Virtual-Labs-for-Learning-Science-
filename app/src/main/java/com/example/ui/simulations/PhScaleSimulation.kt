@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -190,10 +189,15 @@ fun PhScaleSimulation(
                             color = Color(0xFFE2E8F0)
                         )
                         if (isDipped) {
+                            val categoryText = when {
+                                selectedSample.truePh < 6.8f -> if (language == AppLanguage.KN) "ಆಮ್ಲೀಯ (Acidic)" else "Acidic"
+                                selectedSample.truePh > 7.2f -> if (language == AppLanguage.KN) "ಕ್ಷಾರೀಯ (Basic)" else "Basic"
+                                else -> if (language == AppLanguage.KN) "ತಟಸ್ಥ (Neutral)" else "Neutral"
+                            }
                             Text(
-                                text = String.format(java.util.Locale.US, "Measured pH: %.1f", selectedSample.truePh),
+                                text = String.format(java.util.Locale.US, "Measured pH: %.1f (%s)", selectedSample.truePh, categoryText),
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 14.sp,
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = selectedSample.color
                             )
@@ -225,31 +229,43 @@ fun PhScaleSimulation(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Log observation button
+        // Log observation button (requires dipping the pH strip first)
         Button(
             onClick = {
+                val pOhValue = (14.0f - selectedSample.truePh).toDouble()
                 onLogObservation(
                     ObservationRow(
                         trialNumber = 0,
                         val1 = selectedSample.id.toDouble(),
                         val2 = selectedSample.truePh.toDouble(),
-                        val3 = selectedSample.truePh.toDouble(),
+                        val3 = pOhValue,
                         label1 = "Sample ID",
                         label2 = "Measured pH",
-                        label3 = "Category"
+                        label3 = "pOH (14 - pH)"
                     )
                 )
             },
+            enabled = isDipped,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("log_ph_btn"),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007A87)),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF007A87),
+                disabledContainerColor = Color(0xFF1E293B),
+                disabledContentColor = Color(0xFF64748B)
+            ),
             shape = RoundedCornerShape(10.dp)
         ) {
             Icon(Icons.Default.Add, contentDescription = "Log Data")
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = Strings.get("log_reading", language),
+                text = if (isDipped) {
+                    Strings.get("log_reading", language)
+                } else if (language == AppLanguage.KN) {
+                    "ದಾಖಲಿಸಲು ಮೊದಲು pH ಪಟ್ಟಿಯನ್ನು ಅದ್ದಿ"
+                } else {
+                    "Dip pH strip first to log"
+                },
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp
             )

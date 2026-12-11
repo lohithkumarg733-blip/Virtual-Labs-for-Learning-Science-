@@ -33,18 +33,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -53,7 +57,6 @@ import androidx.compose.ui.unit.sp
 import com.example.model.AppLanguage
 import com.example.model.ObservationRow
 import com.example.model.Strings
-import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -72,25 +75,29 @@ fun PendulumSimulation(
     // Simulation running state
     var isRunning by remember { mutableStateOf(true) }
     var elapsedTimeMs by remember { mutableLongStateOf(0L) }
+    var phaseRad by remember { mutableDoubleStateOf(0.0) }
     var currentAngleDeg by remember { mutableFloatStateOf(10.0f) }
 
     // Theoretical period: T = 2 * PI * sqrt(L / g)
     val theoreticalPeriod = 2.0 * PI * sqrt(lengthM / selectedGravity.toDouble())
     val omega = 2.0 * PI / theoreticalPeriod
+    val currentOmega by rememberUpdatedState(omega)
+    val currentInitialAngle by rememberUpdatedState(initialAngleDeg)
 
-    // Animation ticker loop
-    LaunchedEffect(isRunning, lengthM, selectedGravity, initialAngleDeg) {
-        val dt = 30L // ~33 fps
+    // Continuous frame-accurate ticker loop (preserves phase across L/g changes)
+    LaunchedEffect(isRunning) {
+        var lastFrameNanos = withFrameNanos { it }
         while (isRunning) {
-            delay(dt)
-            elapsedTimeMs += dt
-            val tSec = elapsedTimeMs / 1000.0
-            val theta = initialAngleDeg * cos(omega * tSec)
-            currentAngleDeg = theta.toFloat()
+            val nowNanos = withFrameNanos { it }
+            val dtSec = ((nowNanos - lastFrameNanos).coerceIn(0L, 100_000_000L)) / 1_000_000_000.0
+            lastFrameNanos = nowNanos
+            elapsedTimeMs += (dtSec * 1000.0).toLong()
+            phaseRad += currentOmega * dtSec
+            currentAngleDeg = (currentInitialAngle * cos(phaseRad)).toFloat()
         }
     }
 
-    val oscillationsCount = (elapsedTimeMs / 1000.0 / theoreticalPeriod).toInt()
+    val oscillationsCount = (phaseRad / (2.0 * PI)).toInt()
 
     Column(modifier = modifier.fillMaxWidth()) {
         // Digital Timer & Readout Banner
@@ -198,11 +205,20 @@ fun PendulumSimulation(
                         val bobX = (pivotX + visualLengthPx * sin(angleRad)).toFloat()
                         val bobY = (pivotY + visualLengthPx * cos(angleRad)).toFloat()
 
-                        // Trajectory Guide arc
+                        // Trajectory Guide arc (sweeping from -initialAngleDeg to +initialAngleDeg)
                         val arcRadius = visualLengthPx
-                        val maxAngleRad = initialAngleDeg * (PI / 180.0)
-                        val arcLeftX = (pivotX - arcRadius * sin(maxAngleRad)).toFloat()
-                        val arcRightX = (pivotX + arcRadius * sin(maxAngleRad)).toFloat()
+                        drawArc(
+                            color = Color(0x4438BDF8),
+                            startAngle = 90f - initialAngleDeg,
+                            sweepAngle = initialAngleDeg * 2f,
+                            useCenter = false,
+                            topLeft = Offset(pivotX - arcRadius, pivotY - arcRadius),
+                            size = Size(arcRadius * 2f, arcRadius * 2f),
+                            style = Stroke(
+                                width = 1.5.dp.toPx(),
+                                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 6f))
+                            )
+                        )
 
                         drawLine(
                             color = Color(0x3364748B),
@@ -262,12 +278,20 @@ fun PendulumSimulation(
                             contentDescription = "Play/Pause"
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (isRunning) "Pause" else "Resume", fontSize = 12.sp)
+                        Text(
+                            text = if (isRunning) {
+                                if (language == AppLanguage.KN) "ವಿರಾಮ" else "Pause"
+                            } else {
+                                if (language == AppLanguage.KN) "ಮುಂದುವರಿಸಿ" else "Resume"
+                            },
+                            fontSize = 12.sp
+                        )
                     }
 
                     OutlinedButton(
                         onClick = {
                             elapsedTimeMs = 0L
+                            phaseRad = 0.0
                             currentAngleDeg = initialAngleDeg
                         },
                         modifier = Modifier
@@ -277,7 +301,7 @@ fun PendulumSimulation(
                     ) {
                         Icon(Icons.Default.Refresh, contentDescription = "Reset")
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Reset", fontSize = 12.sp)
+                        Text(if (language == AppLanguage.KN) "ಮರುಹೊಂದಿಸಿ" else "Reset", fontSize = 12.sp)
                     }
                 }
             }
@@ -317,6 +341,39 @@ fun PendulumSimulation(
                     colors = SliderDefaults.colors(
                         thumbColor = Color(0xFF00E5FF),
                         activeTrackColor = Color(0xFF007A87)
+                    )
+                )
+
+                // Initial Angle Slider (small-angle regime)
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = if (language == AppLanguage.KN) "ಆರಂಭಿಕ ಕೋನ (Amplitude θ):" else "Release Angle (θ):",
+                        fontSize = 12.sp,
+                        color = Color(0xFFE2E8F0),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = String.format(java.util.Locale.US, "%.0f°", initialAngleDeg),
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = Color(0xFFFBBF24)
+                    )
+                }
+                Slider(
+                    value = initialAngleDeg,
+                    onValueChange = {
+                        initialAngleDeg = it
+                        if (!isRunning) {
+                            currentAngleDeg = (it * cos(phaseRad)).toFloat()
+                        }
+                    },
+                    valueRange = 5f..20f,
+                    steps = 14,
+                    modifier = Modifier.testTag("angle_slider"),
+                    colors = SliderDefaults.colors(
+                        thumbColor = Color(0xFFFBBF24),
+                        activeTrackColor = Color(0xFFD97706)
                     )
                 )
 

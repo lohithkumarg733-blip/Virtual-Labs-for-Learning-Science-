@@ -65,7 +65,7 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleLanguage() {
-        val next = if (_language.value == AppLanguage.EN) AppLanguage.KN else AppLanguage.EN
+        val next = _language.value.next()
         _language.value = next
         storage.setLanguage(next)
     }
@@ -163,8 +163,10 @@ class LabViewModel(application: Application) : AndroidViewModel(application) {
             id = "teacher_${System.currentTimeMillis()}",
             titleEn = cleanTitle,
             titleKn = cleanTitle,
+            titleHi = cleanTitle,
             bodyEn = "$cleanBody — Posted by $author",
             bodyKn = "$cleanBody — $author",
+            bodyHi = "$cleanBody — $author",
             timeAgo = "Just now",
             isRead = false,
             tag = tag

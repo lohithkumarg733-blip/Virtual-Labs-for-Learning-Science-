@@ -116,7 +116,7 @@ fun PendulumSimulation(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ಸ್ಟಾಪ್ ವಾಚ್ ಕಾಲ" else "Stopwatch Time",
+                        text = Strings.pick(language, "Stopwatch Time", "ಸ್ಟಾಪ್ ವಾಚ್ ಕಾಲ", "स्टॉपवॉच समय"),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -131,7 +131,7 @@ fun PendulumSimulation(
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ಆವರ್ತನಗಳು" else "Oscillations",
+                        text = Strings.pick(language, "Oscillations", "ಆವರ್ತನಗಳು", "दोलन"),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -146,7 +146,7 @@ fun PendulumSimulation(
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ಆವರ್ತನಾ ಕಾಲ (T)" else "Period (T)",
+                        text = Strings.pick(language, "Period (T)", "ಆವರ್ತನಾ ಕಾಲ (T)", "आवर्त काल (T)"),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -320,7 +320,7 @@ fun PendulumSimulation(
                 // Length Slider
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ಲೋಲಕದ ಉದ್ದ (Length L):" else "Pendulum Length (L):",
+                        text = Strings.pick(language, "Pendulum Length (L):", "ಲೋಲಕದ ಉದ್ದ (Length L):", "लोलक की लंबाई (Length L):"),
                         fontSize = 12.sp,
                         color = Color(0xFFE2E8F0),
                         modifier = Modifier.weight(1f)
@@ -379,7 +379,7 @@ fun PendulumSimulation(
 
                 // Gravity Selector Chips
                 Text(
-                    text = if (language == AppLanguage.KN) "ಗುರುತ್ವಾಕರ್ಷಣ ಪರಿಸರ (Environment):" else "Gravitational Field (g):",
+                    text = Strings.pick(language, "Gravitational Field (g):", "ಗುರುತ್ವಾಕರ್ಷಣ ಪರಿಸರ (Environment):", "गुरुत्वाकर्षण क्षेत्र (g):"),
                     fontSize = 11.sp,
                     color = Color(0xFF94A3B8)
                 )
@@ -388,15 +388,16 @@ fun PendulumSimulation(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf(
-                        Triple(9.8f, "Earth (9.8 m/s²)", "ಭೂಮಿ (9.8)"),
-                        Triple(1.6f, "Moon (1.6 m/s²)", "ಚಂದ್ರ (1.6)"),
-                        Triple(24.8f, "Jupiter (24.8 m/s²)", "ಗುರು (24.8)")
-                    ).forEach { (gVal, labelEn, labelKn) ->
+                        listOf(9.8f, "Earth (9.8 m/s²)", "ಭೂಮಿ (9.8)", "पृथ्वी (9.8)"),
+                        listOf(1.6f, "Moon (1.6 m/s²)", "ಚಂದ್ರ (1.6)", "चंद्रमा (1.6)"),
+                        listOf(24.8f, "Jupiter (24.8 m/s²)", "ಗುರು (24.8)", "बृहस्पति (24.8)")
+                    ).forEach { item ->
+                        val gVal = item[0] as Float
                         val isSel = selectedGravity == gVal
                         FilterChip(
                             selected = isSel,
                             onClick = { selectedGravity = gVal },
-                            label = { Text(if (language == AppLanguage.KN) labelKn else labelEn, fontSize = 11.sp) },
+                            label = { Text(Strings.pick(language, item[1] as String, item[2] as String, item[3] as String), fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Color(0xFF007A87),
                                 selectedLabelColor = Color.White

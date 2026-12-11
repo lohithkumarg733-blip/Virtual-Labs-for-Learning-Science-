@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.AppLanguage
+import com.example.model.Strings
 import com.example.model.StudentProfile
 
 @Composable
@@ -87,14 +88,14 @@ fun TopLabBar(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = if (currentLanguage == AppLanguage.KN) "ವಿಜ್ಞಾನ ವರ್ಚುವಲ್ ಲ್ಯಾಬ್ಸ್" else "Virtual Labs for Science",
+                        text = Strings.pick(currentLanguage, "Virtual Labs for Science", "ವಿಜ್ಞಾನ ವರ್ಚುವಲ್ ಲ್ಯಾಬ್ಸ್", "विज्ञान वर्चुअल लैब"),
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 15.sp,
                         color = Color(0xFFF1F5F9),
                         letterSpacing = 0.2.sp
                     )
                     Text(
-                        text = if (currentLanguage == AppLanguage.KN) "ಸಂವಾದಾತ್ಮಕ ಪ್ರಯೋಗಾಲಯ" else "STEM Interactive Simulator",
+                        text = Strings.pick(currentLanguage, "STEM Interactive Simulator", "ಸಂವಾದಾತ್ಮಕ ಪ್ರಯೋಗಾಲಯ", "STEM इंटरैक्टिव सिम्युलेटर"),
                         fontSize = 10.sp,
                         color = Color(0xFF00E5FF)
                     )
@@ -121,7 +122,7 @@ fun TopLabBar(
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
-                        text = if (currentLanguage == AppLanguage.EN) "ಕನ್ನಡ" else "ENG",
+                        text = currentLanguage.next().shortLabel,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White

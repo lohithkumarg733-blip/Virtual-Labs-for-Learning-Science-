@@ -15,8 +15,11 @@ class LabStorage(context: Context) {
 
     // Language
     fun getLanguage(): AppLanguage {
-        val code = prefs.getString("app_lang", "en") ?: "en"
-        return if (code == "kn") AppLanguage.KN else AppLanguage.EN
+        return when (prefs.getString("app_lang", "en")) {
+            "kn" -> AppLanguage.KN
+            "hi" -> AppLanguage.HI
+            else -> AppLanguage.EN
+        }
     }
 
     fun setLanguage(language: AppLanguage) {

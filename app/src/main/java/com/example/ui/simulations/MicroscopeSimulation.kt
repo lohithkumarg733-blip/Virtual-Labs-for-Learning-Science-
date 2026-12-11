@@ -89,7 +89,7 @@ fun MicroscopeSimulation(
                 // Magnification
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ವಸ್ತು ಮಸೂರ (Objective Lens):" else "Objective Magnification:",
+                        text = Strings.pick(language, "Objective Magnification:", "ವಸ್ತು ಮಸೂರ (Objective Lens):", "ऑब्जेक्टिव आवर्धन (Lens):"),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8),
                         modifier = Modifier.weight(1f)
@@ -112,7 +112,7 @@ fun MicroscopeSimulation(
                 // Stain options
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ಕಲೆ (Stain):" else "Laboratory Stain:",
+                        text = Strings.pick(language, "Laboratory Stain:", "ಕಲೆ (Stain):", "प्रयोगशाला अभिरंजक (Stain):"),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8),
                         modifier = Modifier.padding(end = 8.dp)
@@ -303,7 +303,7 @@ fun MicroscopeSimulation(
                 // Fine Focus Dial Slider
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (language == AppLanguage.KN) "ಫೋಕಸ್ ನಾಬ್ (Fine Focus):" else "Fine Focus Knob:",
+                        text = Strings.pick(language, "Fine Focus Knob:", "ಫೋಕಸ್ ನಾಬ್ (Fine Focus):", "फाइन फोकस नॉब:"),
                         fontSize = 11.sp,
                         color = Color(0xFFCBD5E1),
                         modifier = Modifier.weight(1f)

@@ -103,9 +103,9 @@ fun ExperimentDetailScreen(
     var quizSubmitted by remember { mutableStateOf(false) }
     var showTeacherKey by remember { mutableStateOf(false) }
 
-    val title = if (currentLanguage == AppLanguage.KN) experiment.titleKn else experiment.titleEn
-    val aim = if (currentLanguage == AppLanguage.KN) experiment.aimKn else experiment.aimEn
-    val syllabus = if (currentLanguage == AppLanguage.KN) experiment.syllabusKn else experiment.syllabusEn
+    val title = Strings.pick(currentLanguage, experiment.titleEn, experiment.titleKn, experiment.titleHi)
+    val aim = Strings.pick(currentLanguage, experiment.aimEn, experiment.aimKn, experiment.aimHi)
+    val syllabus = Strings.pick(currentLanguage, experiment.syllabusEn, experiment.syllabusKn, experiment.syllabusHi)
 
     Scaffold(
         topBar = {
@@ -221,7 +221,7 @@ fun ExperimentDetailScreen(
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
-                                    text = if (currentLanguage == AppLanguage.KN) "ಪ್ರಯೋಗದ ಮುಖ್ಯ ಉದ್ದೇಶ (Aim)" else "Experimental Aim",
+                                    text = Strings.pick(currentLanguage, "Experimental Aim", "ಪ್ರಯೋಗದ ಮುಖ್ಯ ಉದ್ದೇಶ (Aim)", "प्रयोग का उद्देश्य (Aim)"),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
                                     color = Color(0xFF38BDF8)
@@ -240,7 +240,7 @@ fun ExperimentDetailScreen(
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
-                                    text = if (currentLanguage == AppLanguage.KN) "ಪಠ್ಯಕ್ರಮ ಜೋಡಣೆ (Syllabus & Curriculum)" else "Curriculum & Board Alignment",
+                                    text = Strings.pick(currentLanguage, "Curriculum & Board Alignment", "ಪಠ್ಯಕ್ರಮ ಜೋಡಣೆ (Syllabus & Curriculum)", "पाठ्यक्रम संरेखण (Syllabus)"),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
                                     color = Color(0xFFFBBF24)
@@ -259,13 +259,17 @@ fun ExperimentDetailScreen(
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
-                                    text = if (currentLanguage == AppLanguage.KN) "ಕಲಿಕಾ ಫಲಗಳು (Learning Outcomes)" else "Key Learning Objectives",
+                                    text = Strings.pick(currentLanguage, "Key Learning Objectives", "ಕಲಿಕಾ ಫಲಗಳು (Learning Outcomes)", "मुख्य शिक्षण उद्देश्य (Learning Outcomes)"),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
                                     color = Color(0xFF34D399)
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                val objectives = if (currentLanguage == AppLanguage.KN) experiment.learningObjectivesKn else experiment.learningObjectivesEn
+                                val objectives = when (currentLanguage) {
+                                    AppLanguage.KN -> experiment.learningObjectivesKn
+                                    AppLanguage.HI -> experiment.learningObjectivesHi
+                                    AppLanguage.EN -> experiment.learningObjectivesEn
+                                }
                                 objectives.forEachIndexed { i, obj ->
                                     Row(
                                         modifier = Modifier.padding(vertical = 4.dp),
@@ -311,13 +315,13 @@ fun ExperimentDetailScreen(
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
-                                    text = if (currentLanguage == AppLanguage.KN) "ವೈಜ್ಞಾನಿಕ ತತ್ವ ಮತ್ತು ಸಿದ್ಧಾಂತ" else "Core Scientific Principle",
+                                    text = Strings.pick(currentLanguage, "Core Scientific Principle", "ವೈಜ್ಞಾನಿಕ ತತ್ವ ಮತ್ತು ಸಿದ್ಧಾಂತ", "मुख्य वैज्ञानिक सिद्धांत"),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
                                     color = Color(0xFF38BDF8)
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
-                                val principle = if (currentLanguage == AppLanguage.KN) experiment.corePrincipleKn else experiment.corePrincipleEn
+                                val principle = Strings.pick(currentLanguage, experiment.corePrincipleEn, experiment.corePrincipleKn, experiment.corePrincipleHi)
                                 Text(principle, fontSize = 12.sp, color = Color(0xFFF1F5F9), lineHeight = 18.sp)
 
                                 Spacer(modifier = Modifier.height(10.dp))
@@ -340,14 +344,14 @@ fun ExperimentDetailScreen(
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
-                                val formulaExpl = if (currentLanguage == AppLanguage.KN) experiment.formulaExplanationKn else experiment.formulaExplanationEn
+                                val formulaExpl = Strings.pick(currentLanguage, experiment.formulaExplanationEn, experiment.formulaExplanationKn, experiment.formulaExplanationHi)
                                 Text(formulaExpl, fontSize = 11.sp, color = Color(0xFF94A3B8), lineHeight = 16.sp)
                             }
                         }
 
                         // Labeled Apparatus Cards
                         Text(
-                            text = if (currentLanguage == AppLanguage.KN) "ಅಗತ್ಯ ಉಪಕರಣಗಳ ವಿವರ (Apparatus Specifications)" else "Required Laboratory Apparatus",
+                            text = Strings.pick(currentLanguage, "Required Laboratory Apparatus", "ಅಗತ್ಯ ಉಪಕರಣಗಳ ವಿವರ (Apparatus Specifications)", "आवश्यक प्रयोगशाला उपकरण"),
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
                             color = Color(0xFFE2E8F0)
@@ -362,7 +366,7 @@ fun ExperimentDetailScreen(
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            text = if (currentLanguage == AppLanguage.KN) app.nameKn else app.nameEn,
+                                            text = Strings.pick(currentLanguage, app.nameEn, app.nameKn, app.nameHi),
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp,
                                             color = Color(0xFFF1F5F9)
@@ -378,7 +382,7 @@ fun ExperimentDetailScreen(
                                     }
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = if (currentLanguage == AppLanguage.KN) app.roleKn else app.roleEn,
+                                        text = Strings.pick(currentLanguage, app.roleEn, app.roleKn, app.roleHi),
                                         fontSize = 11.sp,
                                         color = Color(0xFF94A3B8)
                                     )
@@ -395,13 +399,17 @@ fun ExperimentDetailScreen(
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
-                                    text = if (currentLanguage == AppLanguage.KN) "ಮುನ್ನೆಚ್ಚರಿಕೆಗಳು (Lab Precautions)" else "Laboratory Safety & Precautions",
+                                    text = Strings.pick(currentLanguage, "Laboratory Safety & Precautions", "ಮುನ್ನೆಚ್ಚರಿಕೆಗಳು (Lab Precautions)", "प्रयोगशाला सावधानियाँ (Precautions)"),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
                                     color = Color(0xFFEF4444)
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                val precautions = if (currentLanguage == AppLanguage.KN) experiment.precautionsKn else experiment.precautionsEn
+                                val precautions = when (currentLanguage) {
+                                    AppLanguage.KN -> experiment.precautionsKn
+                                    AppLanguage.HI -> experiment.precautionsHi
+                                    AppLanguage.EN -> experiment.precautionsEn
+                                }
                                 precautions.forEachIndexed { i, p ->
                                     Row(modifier = Modifier.padding(vertical = 3.dp)) {
                                         Text("•", color = Color(0xFFEF4444), fontSize = 14.sp)
@@ -670,8 +678,8 @@ fun ExperimentDetailScreen(
                     ) {
                         CoordinateGraphCanvas(
                             observationRows = observationRows,
-                            xLabel = if (currentLanguage == AppLanguage.KN) experiment.xLabelKn else experiment.xLabelEn,
-                            yLabel = if (currentLanguage == AppLanguage.KN) experiment.yLabelKn else experiment.yLabelEn,
+                            xLabel = Strings.pick(currentLanguage, experiment.xLabelEn, experiment.xLabelKn, experiment.xLabelHi),
+                            yLabel = Strings.pick(currentLanguage, experiment.yLabelEn, experiment.yLabelKn, experiment.yLabelHi),
                             xUnit = experiment.xUnit,
                             yUnit = experiment.yUnit,
                             modifier = Modifier.fillMaxWidth()
@@ -749,7 +757,12 @@ fun ExperimentDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (currentLanguage == AppLanguage.KN) "ಸ್ವಯಂ ಮೌಲ್ಯಮಾಪನ ರಸಪ್ರಶ್ನೆ (Conceptual Assessment)" else "Conceptual Self-Grading Assessment",
+                                text = Strings.pick(
+                                    currentLanguage,
+                                    "Conceptual Self-Grading Assessment",
+                                    "ಸ್ವಯಂ ಮೌಲ್ಯಮಾಪನ ರಸಪ್ರಶ್ನೆ (Conceptual Assessment)",
+                                    "स्व-मूल्यांकन प्रश्नोत्तरी (Conceptual Assessment)"
+                                ),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
                                 color = Color(0xFFE2E8F0),
@@ -772,9 +785,13 @@ fun ExperimentDetailScreen(
 
                         // Quiz Questions
                         experiment.quizQuestions.forEachIndexed { qIdx, question ->
-                            val qText = if (currentLanguage == AppLanguage.KN) question.questionKn else question.questionEn
-                            val options = if (currentLanguage == AppLanguage.KN) question.optionsKn else question.optionsEn
-                            val explanation = if (currentLanguage == AppLanguage.KN) question.explanationKn else question.explanationEn
+                            val qText = Strings.pick(currentLanguage, question.questionEn, question.questionKn, question.questionHi)
+                            val options = when (currentLanguage) {
+                                AppLanguage.KN -> question.optionsKn
+                                AppLanguage.HI -> question.optionsHi
+                                AppLanguage.EN -> question.optionsEn
+                            }
+                            val explanation = Strings.pick(currentLanguage, question.explanationEn, question.explanationKn, question.explanationHi)
                             val userChoice = selectedAnswers[question.id]
                             val revealAnswers = quizSubmitted || (isTeacher && showTeacherKey)
 
